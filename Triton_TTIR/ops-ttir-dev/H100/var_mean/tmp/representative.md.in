@@ -1,0 +1,12 @@
+## 顶层文件与复现
+
+连续 FP32 行归约，固定 BLOCK_N=1024；所选 candidate 和输入范围见选择记录。
+
+| 文件 | 冻结来源 | SHA256 |
+|---|---|---|
+| [original_triton.py](original_triton.py) | [tutorial.py](tmp/scripts/tutorial.py) | `66a1ccfdc059536f3a0bc7630242b59079393a59eab8826e6d1d8ae42078c83d` |
+| [baseline.ttir](baseline.ttir) | [ir/baseline.ttir](tmp/ir/baseline.ttir) | `15298caf68470c10aa3d4e7dda94c5322d4c7c4091778622a6ed01faed06ef09` |
+| [optimized.ttir](optimized.ttir) | [ir/optimized.ttir](tmp/ir/optimized.ttir) | `ff67d1986de9c57d7aa1a33f4ddf908757e43799484e9585a882355cdac72301` |
+
+完整配置、阶段及选择依据见 [baseline.json](tmp/manifests/baseline.json)、[selection.json](tmp/manifests/selection.json)。
+精度、计时与复现命令见[实验说明](tmp/history/README.md)。在 H100 目录用 `./replay.sh <原命令及参数>` 执行其中的历史命令。

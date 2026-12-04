@@ -1,0 +1,125 @@
+{
+  "op": "layer_norm_backward_dx",
+  "index": 6,
+  "shape": [
+    4096,
+    4096
+  ],
+  "device": "2",
+  "status": "MEASURED",
+  "seed": 129,
+  "stages": [
+    {
+      "grid": [
+        4096,
+        1,
+        1
+      ],
+      "abi": [
+        "*fp16",
+        "*fp16",
+        "*fp16",
+        "*fp16",
+        "*fp32",
+        "*fp32",
+        "i32",
+        "i32"
+      ],
+      "options": {},
+      "original": {
+        "file": "ir/layer_norm_backward_dx/9ae23274d0f397855bfb/baseline.ttir",
+        "ttir": "adc2bd83107bcbc6e8e0d0eaeda4f21fe575aa2bd90e02ec894d1c7f922239ce",
+        "npubin": "d44d0694a7f898a624ee6a6f62ee66f826b0270f346b468ed06e863b648c64e1",
+        "grid": [
+          4096,
+          1,
+          1
+        ]
+      },
+      "parent": {
+        "file": "round3/ir/dx_exact/layer_norm_backward_dx/c83baf15286815680e49/candidate.ttir",
+        "ttir": "c83baf15286815680e492dcd47a0f5cf182d1c6303a9565c287107af826d8a65",
+        "npubin": "2bd8083065e0c212ba039a6016d3aca667c002755ab7da2c591a02c622f9e48e",
+        "grid": [
+          4096,
+          1,
+          1
+        ]
+      },
+      "candidate": {
+        "file": "round4/ir/dx_batch_v3/layer_norm_backward_dx/e9728a44fda15c8209f5/candidate.ttir",
+        "ttir": "e9728a44fda15c8209f50573c8c7d1ed06d174a610e8e4897111e0c56ee0a951",
+        "npubin": "abd585856d4db764bfd8945785e76a7c0aca031945cf548d914b802f8dd00b5a",
+        "grid": [
+          1,
+          1024,
+          1
+        ]
+      }
+    }
+  ],
+  "accuracy": {
+    "original": {
+      "max_checked_abs_error": 0.003900408344698292,
+      "guards": true
+    },
+    "parent": {
+      "max_checked_abs_error": 0.003900408344698292,
+      "guards": true
+    },
+    "candidate": {
+      "max_checked_abs_error": 0.003900408344698292,
+      "guards": true
+    }
+  },
+  "rounds": 3,
+  "rep_ms": 10,
+  "launches_per_graph": 16,
+  "raw": [
+    {
+      "order": [
+        "control",
+        "parent",
+        "original",
+        "candidate"
+      ],
+      "us": {
+        "control": 284.2912475268046,
+        "parent": 284.2279076576233,
+        "original": 282.00499216715497,
+        "candidate": 150.60499906539917
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "original",
+        "control",
+        "parent"
+      ],
+      "us": {
+        "candidate": 150.74975490570068,
+        "original": 281.9829185803731,
+        "control": 283.9687466621399,
+        "parent": 284.0520739555359
+      }
+    },
+    {
+      "order": [
+        "parent",
+        "control",
+        "candidate",
+        "original"
+      ],
+      "us": {
+        "parent": 284.3354145685832,
+        "control": 283.9720845222473,
+        "candidate": 150.83274841308594,
+        "original": 282.0025086402893
+      }
+    }
+  ],
+  "increment": 1.88510398146345,
+  "aa": 1.0002934382546511,
+  "total": 1.8705364977658732
+}

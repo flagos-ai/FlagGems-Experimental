@@ -1,0 +1,190 @@
+{
+  "op": "norm_quant",
+  "index": 17,
+  "shape": [
+    128,
+    16384
+  ],
+  "mode": "repeat",
+  "seed": 8188,
+  "device": "8",
+  "stages": [
+    {
+      "grid": [
+        128,
+        1,
+        1
+      ],
+      "abi": [
+        "*fp16",
+        "*fp16",
+        "*fp16",
+        "*fp32",
+        "*i8",
+        "*fp32"
+      ],
+      "options": {},
+      "versions": {
+        "stream": {
+          "file": "ir/norm_quant/e69eca8cc8c279838e86/lane_default_v1.ttir",
+          "ttir": "0e9186bcb2cdc705197ee71312678ef5106a54e3332ce00e4f4cbc5ea1ee9566",
+          "npubin": "135f9779db24616ce0689ab514b872d5d54bfe31153d36485d3251546bcc228f",
+          "ub_bits": 0
+        },
+        "reciprocal": {
+          "file": "h100_port/ir/norm_quant/d9a388e7bc5a5d243ea0/candidate.ttir",
+          "ttir": "d9a388e7bc5a5d243ea0d589c05ab88fad25f34b99f7f63aaa8d0584b8403513",
+          "npubin": "c4617b4f319816fe224832ff1b1b348219caeaaceedef21e6f484f7e62675091"
+        },
+        "final": {
+          "file": "round3/ir/bounded_rne/norm_quant/b0ab60bcd24b5ae6cf22/candidate.ttir",
+          "ttir": "b0ab60bcd24b5ae6cf22a1dfa3f98eafd1acb623df672f65f48ad370f53f3d95",
+          "npubin": "994440a5ee06bee77856c6903f60c8fb80838a05211be406a86500dd8216f4ed"
+        }
+      }
+    }
+  ],
+  "correctness": {
+    "stream": {
+      "max_checked_abs_error": 1.178308624283364e-08,
+      "guards": true,
+      "output_mismatches_vs_first": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reciprocal": {
+      "max_checked_abs_error": 1.178308624283364e-08,
+      "guards": true,
+      "output_mismatches_vs_first": [
+        0,
+        0,
+        0
+      ]
+    },
+    "final": {
+      "max_checked_abs_error": 1.178308624283364e-08,
+      "guards": true,
+      "output_mismatches_vs_first": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "steps": [
+    "stream",
+    "reciprocal",
+    "final"
+  ],
+  "launches_per_graph": 16,
+  "rounds": 7,
+  "rep_ms": 20,
+  "raw": [
+    {
+      "order": [
+        "control",
+        "stream",
+        "final",
+        "reciprocal"
+      ],
+      "us": {
+        "control": 1181.535005569458,
+        "stream": 1180.75692653656,
+        "final": 65.1420417584871,
+        "reciprocal": 1179.1636943817139
+      }
+    },
+    {
+      "order": [
+        "final",
+        "reciprocal",
+        "stream",
+        "control"
+      ],
+      "us": {
+        "final": 65.14815907729299,
+        "reciprocal": 1179.1712045669556,
+        "stream": 1180.9005737304688,
+        "control": 1181.5062761306763
+      }
+    },
+    {
+      "order": [
+        "stream",
+        "control",
+        "final",
+        "reciprocal"
+      ],
+      "us": {
+        "stream": 1180.5462837219238,
+        "control": 1181.640625,
+        "final": 65.17592229341206,
+        "reciprocal": 1179.660677909851
+      }
+    },
+    {
+      "order": [
+        "final",
+        "reciprocal",
+        "control",
+        "stream"
+      ],
+      "us": {
+        "final": 65.1561837447317,
+        "reciprocal": 1179.6406507492065,
+        "control": 1181.299328804016,
+        "stream": 1180.7430982589722
+      }
+    },
+    {
+      "order": [
+        "control",
+        "stream",
+        "final",
+        "reciprocal"
+      ],
+      "us": {
+        "control": 1181.5299987792969,
+        "stream": 1180.6318759918213,
+        "final": 65.12092289171721,
+        "reciprocal": 1179.2025566101074
+      }
+    },
+    {
+      "order": [
+        "stream",
+        "final",
+        "reciprocal",
+        "control"
+      ],
+      "us": {
+        "stream": 1181.368112564087,
+        "final": 65.11441030000385,
+        "reciprocal": 1179.1287660598755,
+        "control": 1181.2844276428223
+      }
+    },
+    {
+      "order": [
+        "reciprocal",
+        "stream",
+        "final",
+        "control"
+      ],
+      "us": {
+        "reciprocal": 1179.1424751281738,
+        "stream": 1180.5237531661987,
+        "final": 65.11414678473221,
+        "control": 1181.591272354126
+      }
+    }
+  ],
+  "aa": 0.999341467642321,
+  "adjacent": {
+    "reciprocal": 1.0012121067527386,
+    "final": 18.104814968457816
+  },
+  "first_to_final": 18.126384389916932
+}

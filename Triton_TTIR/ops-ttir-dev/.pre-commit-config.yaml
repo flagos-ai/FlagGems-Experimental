@@ -1,0 +1,25 @@
+# These paths contain archival experiment programs, upstream sources and generated fixtures.
+# Several protocols compare the exact source bytes with the published hash.
+exclude: |
+  (?x)^(?:
+    (?:H100|ascend)/[^/]+/(?:tmp/|original_triton\.py$)
+    | ascend/experiments/(?:audit_results/|report_ablation/|round[0-9]|build_all_report_v1\.py$)
+  )
+repos:
+  - repo: local
+    hooks:
+      - id: black
+        name: black
+        entry: python -m black
+        language: system
+        types: [python]
+      - id: isort
+        name: isort
+        entry: python -m isort --profile black
+        language: system
+        types: [python]
+      - id: flake8
+        name: flake8
+        entry: python -m flake8 --max-line-length=120
+        language: system
+        types: [python]

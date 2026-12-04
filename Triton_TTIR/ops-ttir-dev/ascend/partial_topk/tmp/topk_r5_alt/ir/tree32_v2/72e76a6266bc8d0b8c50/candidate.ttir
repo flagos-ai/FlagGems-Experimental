@@ -1,0 +1,142 @@
+#loc = loc("/root/ops-ttir-dev/partial_topk/tmp/scripts/frozen_baseline.py":8:0)
+#loc2 = loc(unknown)
+#loc15 = loc("/root/ops-ttir-dev/partial_topk/tmp/scripts/frozen_baseline.py":19:30)
+#loc20 = loc("/root/ops-ttir-dev/partial_topk/tmp/scripts/frozen_baseline.py":21:61)
+#loc36 = loc("X"(#loc))
+#loc37 = loc("I"(#loc))
+#loc38 = loc("V"(#loc))
+#loc39 = loc("O"(#loc))
+#loc52 = loc("best"(#loc15))
+#loc55 = loc("best_id"(#loc20))
+#loc61 = loc(callsite(#loc2 at #loc52))
+#loc63 = loc(callsite(#loc2 at #loc55))
+module attributes {hacc.target = #hacc.target<"Ascend910_9382">} {
+  tt.func public @partial_select(%X: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("X"(#loc)), %I: !tt.ptr<i32> {tt.divisibility = 16 : i32} loc("I"(#loc)), %V: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("V"(#loc)), %O: !tt.ptr<i32> {tt.divisibility = 16 : i32} loc("O"(#loc))) attributes {noinline = false} {
+    %row=tt.get_program_id x : i32
+    %chunk=tt.get_program_id y : i32
+    %k=arith.constant 8 : i32
+    %n=arith.constant 65536 : i32
+    %d=arith.constant 1024 : i32
+    %ng=arith.constant 64 : i32
+    %w=arith.constant 32 : i32
+    %one=arith.constant 1 : i32
+    %z=arith.constant 0 : i32
+    %imax=arith.constant 2147483647 : i32
+    %signbit=arith.constant -2147483648 : i32
+    %begin=arith.muli %chunk,%d : i32
+    %readrow=arith.muli %row,%n : i32
+    %start=arith.addi %readrow,%begin : i32
+    %xp=tt.addptr %X,%start : !tt.ptr<f32>,i32
+    %xps=tt.splat %xp : !tt.ptr<f32> -> tensor<1024x!tt.ptr<f32>>
+    %lanes=tt.make_range {start=0 : i32,end=1024 : i32} : tensor<1024xi32>
+    %src=tt.addptr %xps,%lanes : tensor<1024x!tt.ptr<f32>>,tensor<1024xi32>
+    %bv=tt.splat %begin : i32 -> tensor<1024xi32>
+    %end=tt.splat %n : i32 -> tensor<1024xi32>
+    %indices=arith.addi %bv,%lanes : tensor<1024xi32>
+    %mask=arith.cmpi slt,%indices,%end : tensor<1024xi32>
+    %nf=arith.constant dense<0xFF800000> : tensor<1024xf32>
+    %scores=tt.load %src,%mask,%nf : tensor<1024x!tt.ptr<f32>>
+    %raw=tt.bitcast %scores : tensor<1024xf32> -> tensor<1024xi32>
+    %zeros=arith.constant dense<0> : tensor<1024xi32>
+    %ones=arith.constant dense<1> : tensor<1024xi32>
+    %neg=arith.cmpi slt,%raw,%zeros : tensor<1024xi32>
+    %sign=arith.select %neg,%ones,%zeros : tensor<1024xi1>,tensor<1024xi32>
+    %dbl=arith.shli %lanes,%ones : tensor<1024xi32>
+    %code=arith.ori %dbl,%sign : tensor<1024xi32>
+    %mx=arith.constant dense<2147483647> : tensor<1024xi32>
+    %codes=arith.select %mask,%code,%mx : tensor<1024xi1>,tensor<1024xi32>
+    %smat=tt.reshape %scores : tensor<1024xf32> -> tensor<32x32xf32>
+    %imat=tt.reshape %codes : tensor<1024xi32> -> tensor<32x32xi32>
+    %top = "tt.reduce"(%smat) <{axis=1 : i32}> ({
+    ^bb0(%l:f32,%r:f32):
+      %reduced_top = arith.maxnumf %l,%r : f32
+      tt.reduce.return %reduced_top : f32
+    }) : (tensor<32x32xf32>) -> tensor<32xf32>
+    %col=tt.expand_dims %top {axis=1 : i32} : tensor<32xf32> -> tensor<32x1xf32>
+    %topmat=tt.broadcast %col : tensor<32x1xf32> -> tensor<32x32xf32>
+    %match=arith.cmpf oeq,%topmat,%smat : tensor<32x32xf32>
+    %mmax=arith.constant dense<2147483647> : tensor<32x32xi32>
+    %candidates=arith.select %match,%imat,%mmax : tensor<32x32xi1>,tensor<32x32xi32>
+    %ids = "tt.reduce"(%candidates) <{axis=1 : i32}> ({
+    ^bb0(%l:i32,%r:i32):
+      %reduced_ids = arith.minsi %l,%r : i32
+      tt.reduce.return %reduced_ids : i32
+    }) : (tensor<32x32xi32>) -> tensor<32xi32>
+    %gid=tt.make_range {start=0 : i32,end=32 : i32} : tensor<32xi32>
+    %within=tt.make_range {start=0 : i32,end=32 : i32} : tensor<32xi32>
+    %gmax=arith.constant dense<2147483647> : tensor<32xi32>
+    %wmax=arith.constant dense<2147483647> : tensor<32xi32>
+    %wnf=arith.constant dense<0xFF800000> : tensor<32xf32>
+    %outrow=arith.muli %row,%ng : i32
+    %outgroup=arith.addi %outrow,%chunk : i32
+    %outoff=arith.muli %outgroup,%k : i32
+    %v=tt.addptr %V,%outoff : !tt.ptr<f32>,i32
+    %o=tt.addptr %O,%outoff : !tt.ptr<i32>,i32
+    %pend:2=scf.for %rank=%z to %k step %one iter_args(%heads=%top,%ties=%ids) -> (tensor<32xf32>,tensor<32xi32>) : i32 {
+    %best = "tt.reduce"(%heads) <{axis=0 : i32}> ({
+    ^bb0(%l:f32,%r:f32):
+      %reduced_best = arith.maxnumf %l,%r : f32
+      tt.reduce.return %reduced_best : f32
+    }) : (tensor<32xf32>) -> f32
+      %be=tt.splat %best : f32 -> tensor<32xf32>
+      %match2=arith.cmpf oeq,%heads,%be : tensor<32xf32>
+      %choices=arith.select %match2,%ties,%gmax : tensor<32xi1>,tensor<32xi32>
+    %win = "tt.reduce"(%choices) <{axis=0 : i32}> ({
+    ^bb0(%l:i32,%r:i32):
+      %reduced_win = arith.minsi %l,%r : i32
+      tt.reduce.return %reduced_win : i32
+    }) : (tensor<32xi32>) -> i32
+      %valid=arith.cmpi ne,%win,%imax : i32
+      %safe=arith.select %valid,%win,%z : i32
+      %rel=arith.shrui %safe,%one : i32
+      %idx=arith.addi %begin,%rel : i32
+      %outid=arith.select %valid,%idx,%imax : i32
+      %sg=arith.andi %win,%one : i32
+      %sgbits=arith.muli %sg,%signbit : i32
+      %bestbits=tt.bitcast %best : f32 -> i32
+      %mag=arith.andi %bestbits,%imax : i32
+      %bits=arith.ori %mag,%sgbits : i32
+      %value=tt.bitcast %bits : i32 -> f32
+      %vptr=tt.addptr %v,%rank : !tt.ptr<f32>,i32
+      %optr=tt.addptr %o,%rank : !tt.ptr<i32>,i32
+      tt.store %vptr,%value : !tt.ptr<f32>
+      tt.store %optr,%outid : !tt.ptr<i32>
+      %unit=arith.divsi %rel,%w : i32
+      %unitbase=arith.muli %unit,%w : i32
+      %uv=tt.splat %unitbase : i32 -> tensor<32xi32>
+      %look=arith.addi %uv,%within : tensor<32xi32>
+      %lval=tt.gather %scores[%look] {axis=0 : i32} : (tensor<1024xf32>,tensor<32xi32>) -> tensor<32xf32>
+      %lid=tt.gather %codes[%look] {axis=0 : i32} : (tensor<1024xi32>,tensor<32xi32>) -> tensor<32xi32>
+      %bw=tt.splat %best : f32 -> tensor<32xf32>
+      %iw=tt.splat %win : i32 -> tensor<32xi32>
+      %lower=arith.cmpf olt,%lval,%bw : tensor<32xf32>
+      %equal=arith.cmpf oeq,%lval,%bw : tensor<32xf32>
+      %after=arith.cmpi sgt,%lid,%iw : tensor<32xi32>
+      %tied=arith.andi %equal,%after : tensor<32xi1>
+      %rem=arith.ori %tied,%lower : tensor<32xi1>
+      %remainv=arith.select %rem,%lval,%wnf : tensor<32xi1>,tensor<32xf32>
+    %newbest = "tt.reduce"(%remainv) <{axis=0 : i32}> ({
+    ^bb0(%l:f32,%r:f32):
+      %reduced_newbest = arith.maxnumf %l,%r : f32
+      tt.reduce.return %reduced_newbest : f32
+    }) : (tensor<32xf32>) -> f32
+      %nv=tt.splat %newbest : f32 -> tensor<32xf32>
+      %eq=arith.cmpf oeq,%nv,%lval : tensor<32xf32>
+      %legal=arith.andi %eq,%rem : tensor<32xi1>
+      %q=arith.select %legal,%lid,%wmax : tensor<32xi1>,tensor<32xi32>
+    %newid = "tt.reduce"(%q) <{axis=0 : i32}> ({
+    ^bb0(%l:i32,%r:i32):
+      %reduced_newid = arith.minsi %l,%r : i32
+      tt.reduce.return %reduced_newid : i32
+    }) : (tensor<32xi32>) -> i32
+      %u=tt.splat %unit : i32 -> tensor<32xi32>
+      %active=arith.cmpi eq,%u,%gid : tensor<32xi32>
+      %newheads=tt.splat %newbest : f32 -> tensor<32xf32>
+      %newids=tt.splat %newid : i32 -> tensor<32xi32>
+      %hv=arith.select %active,%newheads,%heads : tensor<32xi1>,tensor<32xf32>
+      %ht=arith.select %active,%newids,%ties : tensor<32xi1>,tensor<32xi32>
+      scf.yield %hv,%ht : tensor<32xf32>,tensor<32xi32>
+    }
+    tt.return
+  }
+}

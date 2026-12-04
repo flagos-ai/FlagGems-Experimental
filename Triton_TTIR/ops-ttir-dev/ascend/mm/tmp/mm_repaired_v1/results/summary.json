@@ -1,0 +1,101 @@
+{
+  "main": {
+    "count": 31,
+    "candidate_geo": 0.9938679090608719,
+    "aa_pass": 31,
+    "all_pipeline_equal": true,
+    "all_outputs_equal": true
+  },
+  "repeat": {
+    "count": 31,
+    "candidate_geo": 0.9948352037927771,
+    "aa_pass": 31,
+    "all_pipeline_equal": true,
+    "all_outputs_equal": true
+  },
+  "selected": "repaired baseline; unroll2_padded_v3 not promoted",
+  "selected_ratio": 1.0,
+  "stress_count": 54,
+  "sanitizer": [
+    {
+      "label": "baseline",
+      "mode": "memcheck",
+      "device": "6",
+      "command": [
+        "mssanitizer",
+        "-t",
+        "memcheck",
+        "--kernel-name=matmul_kernel",
+        "--log-file=/root/ops-ttir-dev/ascend_ttir/mm_repaired_v1/results/sanitizer/baseline-memcheck.report",
+        "/usr/local/python3.12.13/bin/python",
+        "/root/ops-ttir-dev/ascend_ttir/mm_repaired_v1/check.py",
+        "baseline"
+      ],
+      "exit_code": 0,
+      "target_checked": true,
+      "clean": true,
+      "numerical_output": true,
+      "passed": true
+    },
+    {
+      "label": "baseline",
+      "mode": "racecheck",
+      "device": "6",
+      "command": [
+        "mssanitizer",
+        "-t",
+        "racecheck",
+        "--kernel-name=matmul_kernel",
+        "--log-file=/root/ops-ttir-dev/ascend_ttir/mm_repaired_v1/results/sanitizer/baseline-racecheck.report",
+        "/usr/local/python3.12.13/bin/python",
+        "/root/ops-ttir-dev/ascend_ttir/mm_repaired_v1/check.py",
+        "baseline"
+      ],
+      "exit_code": 0,
+      "target_checked": true,
+      "clean": true,
+      "numerical_output": true,
+      "passed": true
+    },
+    {
+      "label": "candidate",
+      "mode": "memcheck",
+      "device": "6",
+      "command": [
+        "mssanitizer",
+        "-t",
+        "memcheck",
+        "--kernel-name=matmul_kernel",
+        "--log-file=/root/ops-ttir-dev/ascend_ttir/mm_repaired_v1/results/sanitizer/candidate-memcheck.report",
+        "/usr/local/python3.12.13/bin/python",
+        "/root/ops-ttir-dev/ascend_ttir/mm_repaired_v1/check.py",
+        "candidate"
+      ],
+      "exit_code": 0,
+      "target_checked": true,
+      "clean": true,
+      "numerical_output": true,
+      "passed": true
+    },
+    {
+      "label": "candidate",
+      "mode": "racecheck",
+      "device": "6",
+      "command": [
+        "mssanitizer",
+        "-t",
+        "racecheck",
+        "--kernel-name=matmul_kernel",
+        "--log-file=/root/ops-ttir-dev/ascend_ttir/mm_repaired_v1/results/sanitizer/candidate-racecheck.report",
+        "/usr/local/python3.12.13/bin/python",
+        "/root/ops-ttir-dev/ascend_ttir/mm_repaired_v1/check.py",
+        "candidate"
+      ],
+      "exit_code": 0,
+      "target_checked": true,
+      "clean": true,
+      "numerical_output": true,
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "op": "layer_norm_backward_dx",
+  "index": 19,
+  "shape": [
+    4096,
+    10752
+  ],
+  "device": "11",
+  "status": "MEASURED",
+  "seed": 61,
+  "stages": [
+    {
+      "grid": [
+        4096,
+        1,
+        1
+      ],
+      "abi": [
+        "*fp16",
+        "*fp16",
+        "*fp16",
+        "*fp16",
+        "*fp32",
+        "*fp32",
+        "i32",
+        "i32"
+      ],
+      "options": {},
+      "parent": {
+        "file": "h100_port/ir/layer_norm_backward_dx/3bd56d7045a3b475d35f/candidate.ttir",
+        "ttir": "3bd56d7045a3b475d35f25fd0e91dbb10557a4d1f85f16a8322449e088bbbe8b",
+        "npubin": "ce9518f99f5f0b03015bf432d06d4588d694801c2c12efa7ee69c62c1a409ada"
+      },
+      "candidate": {
+        "file": "round3/ir/dx_exact/layer_norm_backward_dx/c99802498ebe57fc6557/candidate.ttir",
+        "ttir": "c99802498ebe57fc6557e7e75f2bd28d71f747a396c97d24ef8b40b98ab14f07",
+        "npubin": "7228d8f948c0ef6eeb4f24bed6ffbdadf5d534fcdd24396fee9deeba3f02d648"
+      }
+    }
+  ],
+  "accuracy": {
+    "parent": {
+      "max_checked_abs_error": 0.0039055562922740705,
+      "guards": true
+    },
+    "candidate": {
+      "max_checked_abs_error": 0.0039055562922740705,
+      "guards": true
+    }
+  },
+  "rounds": 3,
+  "rep_ms": 10,
+  "launches_per_graph": 16,
+  "raw": [
+    {
+      "order": [
+        "control",
+        "parent",
+        "candidate"
+      ],
+      "us": {
+        "control": 619.2618608474731,
+        "parent": 620.0412511825562,
+        "candidate": 610.9668612480164
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "parent",
+        "control"
+      ],
+      "us": {
+        "candidate": 610.7375025749207,
+        "parent": 619.23748254776,
+        "control": 619.1743612289429
+      }
+    },
+    {
+      "order": [
+        "parent",
+        "control",
+        "candidate"
+      ],
+      "us": {
+        "parent": 619.2874908447266,
+        "control": 619.6343898773193,
+        "candidate": 611.2906336784363
+      }
+    }
+  ],
+  "increment": 1.0139175667729634,
+  "aa": 1.0001019443355048,
+  "total": null
+}

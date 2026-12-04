@@ -1,0 +1,41 @@
+{
+  "passed": true,
+  "target_checked": true,
+  "numeric": true,
+  "command": [
+    "mssanitizer",
+    "-t",
+    "racecheck",
+    "--kernel-name=_layer_norm_fwd_fused",
+    "--log-file=/root/ops-ttir-dev/ascend_ttir/ln_specialize/sanitizer/exact/1024/racecheck.report",
+    "/usr/local/python3.12.13/bin/python",
+    "/root/ops-ttir-dev/ascend_ttir/ln_specialize/validate.py",
+    "one",
+    "exact",
+    "0"
+  ],
+  "exit_code": 0,
+  "finish": [
+    "[mssanitizer] Sanitizer finished on kernel _layer_norm_fwd_fused. No error detected."
+  ],
+  "warning_count": 0,
+  "error_count": 0,
+  "device": "14",
+  "checks": [
+    {
+      "stage": {
+        "file": "ln_specialize/ir/exact/1024.ttir",
+        "ttir": "7f7bfaf7d1847f88cc4f9fde6de4e1490a0e5842bbc0de53a186fb4dea30ac45",
+        "npubin": "1cb0d678fb7ad5de84b18e6365ab8429b87a25063649de2fafae48a5e6eddd58"
+      },
+      "accuracy": {
+        "max_checked_abs_error": 0.0019473379889616282,
+        "guards": true
+      },
+      "shape": [
+        4,
+        1024
+      ]
+    }
+  ]
+}

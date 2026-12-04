@@ -1,0 +1,41 @@
+=================================================================
+                   >>>>>   MindStudio   <<<<<
+    THE END-TO-END TOOLCHAIN TO UNLEASH HUAWEI ASCEND COMPUTE
+=================================================================
+
+[mssanitizer] logging to file: ./mindstudio_sanitizer_log/mssanitizer_20261202022024_435923.log
+[mssanitizer] WARNING: Current file or dir permission is 0755, which poses a security risk. It's recommended to chmod /root/ops-ttir-dev/ascend_ttir/results/sanitizer_v2 permission to the 0750.
+[ERROR] <CheckBlockDimValid> blockDim set as 128 exceeds then maximum value 100
+[WARNING] triton.backends.ascend.utils not found. CANN version check skipped.
+Traceback (most recent call last):
+  File "/root/ops-ttir-dev/ascend_ttir/replay_case.py", line 60, in <module>
+    print(json.dumps(dict(shape=shape, stages=compiled, accuracy=verify(args.op, shape, case))))
+                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/ops-ttir-dev/ascend_ttir/accuracy.py", line 7, in verify
+    torch.npu.synchronize()
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/npu/utils.py", line 72, in synchronize
+    return torch_npu._C._npu_synchronize()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: npuSynchronizeDevice:../torch_npu/csrc/core/npu/NPUStream.cpp:576 NPU function error: AclrtSynchronizeDeviceWithTimeout, error code is 507035
+[ERROR] 2026-12-02-02:20:52 (PID:435925, Device:0, RankID:-1) ERR00100 PTA call acl api failed
+[Error]: The vector core execution is abnormal. 
+        Rectify the fault based on the error information in the ascend log.
+EE9999: Inner Error!
+EE9999[PID: 435925] 2026-12-02-02:20:52.399.427 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=vector core exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+
+[W1202 02:20:52.203643150 NPUStream.cpp:596] Warning: NPU warning, error code is 507035[Error]: 
+[Error]: The vector core execution is abnormal. 
+        Rectify the fault based on the error information in the ascend log.
+EE9999: Inner Error!
+EE9999[PID: 435925] 2026-12-02-02:20:52.402.214 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=vector core exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function npuSynchronizeUsedDevices)
+[W1202 02:20:52.204531300 NPUStream.cpp:578] Warning: NPU warning, error code is 507035[Error]: 
+[Error]: The vector core execution is abnormal. 
+        Rectify the fault based on the error information in the ascend log.
+EE9999: Inner Error!
+EE9999[PID: 435925] 2026-12-02-02:20:52.403.145 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=vector core exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:69]
+TraceBack (most recent call last):
+ (function npuSynchronizeDevice)
+[mssanitizer] user program /usr/local/python3.12.13/bin/python3.12 exited abnormally

@@ -1,0 +1,16 @@
+## TTIR 配置与复现
+
+**[按 shape 查全部基线和优化 TTIR](ttir/README.md)**。30 个 shape 的组分数与专家选择分两个阶段，索引同时列出调优时尝试的 8-warps 基线。
+
+### 顶层代表样例
+
+E=256、4 warps，例如 16 tokens。顶层展示 stage1 的组分数计算；完整运行还包括 stage2 的组和专家选择。
+
+| 文件 | 冻结来源 | SHA256 |
+|---|---|---|
+| [original_triton.py](original_triton.py) | [frozen_kernels.py](tmp/scripts/frozen_kernels.py) | `f466fc3148d7e617b0a51f07402e3ec95b5eb7ff03f62cb6a1df5663c66afc59` |
+| [baseline.ttir](baseline.ttir) | [multiround/r6/ir/e256_w4/baseline_s1.ttir](tmp/multiround/r6/ir/e256_w4/baseline_s1.ttir) | `480213e9b84efb96c2b1d0fd3335c21a845329a0eb614882e0c5a59a744950ad` |
+| [optimized.ttir](optimized.ttir) | [multiround/r6/ir/e256_w4/optimized_s1.ttir](tmp/multiround/r6/ir/e256_w4/optimized_s1.ttir) | `9a2a35ea73e7fe5f65d951d2cc3ec54bf3a162d8598e1c10426151cca0204c57` |
+
+完整配置、阶段及选择依据见 [multiround/r6/manifest30.json](tmp/multiround/r6/manifest30.json)、[multiround/r6/selection.json](tmp/multiround/r6/selection.json)、[ablation_v1/manifest.json](tmp/ablation_v1/manifest.json)。
+精度、计时与复现命令见[实验说明](tmp/history/README.md)。在 H100 目录用 `./replay.sh <原命令及参数>` 执行其中的历史命令。

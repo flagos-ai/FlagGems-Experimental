@@ -1,0 +1,90 @@
+#loc = loc("/root/ops-ttir-dev/partial_topk/tmp/scripts/frozen_baseline.py":8:0)
+#loc2 = loc(unknown)
+#loc17 = loc("/root/ops-ttir-dev/partial_topk/tmp/scripts/frozen_baseline.py":19:30)
+#loc22 = loc("/root/ops-ttir-dev/partial_topk/tmp/scripts/frozen_baseline.py":21:61)
+#loc37 = loc("X"(#loc))
+#loc38 = loc("I"(#loc))
+#loc39 = loc("V"(#loc))
+#loc40 = loc("O"(#loc))
+#loc55 = loc("best"(#loc17))
+#loc58 = loc("best_id"(#loc22))
+#loc64 = loc(callsite(#loc2 at #loc55))
+#loc66 = loc(callsite(#loc2 at #loc58))
+module attributes {hacc.target = #hacc.target<"Ascend910_9382">} {
+  tt.func public @partial_select(%X: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("X"(#loc)), %I: !tt.ptr<i32> {tt.divisibility = 16 : i32} loc("I"(#loc)), %V: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("V"(#loc)), %O: !tt.ptr<i32> {tt.divisibility = 16 : i32} loc("O"(#loc))) attributes {noinline = false} {
+    %row = tt.get_program_id x : i32
+    %stride = arith.constant 512 : i32
+    %k = arith.constant 8 : i32
+    %zero = arith.constant 0 : i32
+    %one = arith.constant 1 : i32
+    %imax = arith.constant dense<2147483647> : tensor<64xi32>
+    %ninf = arith.constant dense<0xFF800000> : tensor<64xf32>
+    %zeros = arith.constant dense<0> : tensor<64xi32>
+    %ones = arith.constant dense<1> : tensor<64xi32>
+    %num = arith.constant dense<64> : tensor<64xi32>
+    %ks = arith.constant dense<8> : tensor<64xi32>
+    %rowoff = arith.muli %row, %stride : i32
+    %outoff = arith.muli %row, %k : i32
+    %xbase = tt.addptr %X, %rowoff : !tt.ptr<f32>, i32
+    %ibase = tt.addptr %I, %rowoff : !tt.ptr<i32>, i32
+    %vbase = tt.addptr %V, %outoff : !tt.ptr<f32>, i32
+    %obase = tt.addptr %O, %outoff : !tt.ptr<i32>, i32
+    %xx = tt.splat %xbase : !tt.ptr<f32> -> tensor<64x!tt.ptr<f32>>
+    %ii = tt.splat %ibase : !tt.ptr<i32> -> tensor<64x!tt.ptr<i32>>
+    %ids = tt.make_range {end = 64 : i32, start = 0 : i32} : tensor<64xi32>
+    %valid = arith.cmpi slt, %ids, %num : tensor<64xi32>
+    %off = arith.muli %ids, %ks : tensor<64xi32>
+    %xp = tt.addptr %xx, %off : tensor<64x!tt.ptr<f32>>, tensor<64xi32>
+    %ip = tt.addptr %ii, %off : tensor<64x!tt.ptr<i32>>, tensor<64xi32>
+    %x0 = tt.load %xp, %valid, %ninf : tensor<64x!tt.ptr<f32>>
+    %i0 = tt.load %ip, %valid, %imax : tensor<64x!tt.ptr<i32>>
+    %done:3 = scf.for %step = %zero to %k step %one iter_args(%scores = %x0, %indices = %i0, %cursor = %zeros) -> (tensor<64xf32>, tensor<64xi32>, tensor<64xi32>) : i32 {
+      %bits = tt.bitcast %scores : tensor<64xf32> -> tensor<64xi32>
+      %mag = arith.andi %bits, %imax : tensor<64xi32>
+      %z = arith.cmpi eq, %mag, %zeros : tensor<64xi32>
+      %norm = arith.select %z, %zeros, %bits : tensor<64xi1>, tensor<64xi32>
+      %neg = arith.cmpi slt, %norm, %zeros : tensor<64xi32>
+      %flip = arith.select %neg, %imax, %zeros : tensor<64xi1>, tensor<64xi32>
+      %key = arith.xori %norm, %flip : tensor<64xi32>
+      %max = "tt.reduce"(%key) <{axis = 0 : i32}> ({
+      ^bb0(%a: i32, %b: i32):
+        %c = arith.maxsi %a, %b : i32
+        tt.reduce.return %c : i32
+      }) : (tensor<64xi32>) -> i32
+      %mx = tt.splat %max : i32 -> tensor<64xi32>
+      %match = arith.cmpi eq, %key, %mx : tensor<64xi32>
+      %choices = arith.select %match, %indices, %imax : tensor<64xi1>, tensor<64xi32>
+      %id = "tt.reduce"(%choices) <{axis = 0 : i32}> ({
+      ^bb0(%a: i32, %b: i32):
+        %c = arith.minsi %a, %b : i32
+        tt.reduce.return %c : i32
+      }) : (tensor<64xi32>) -> i32
+      %win = tt.splat %id : i32 -> tensor<64xi32>
+      %chosen = arith.cmpi eq, %indices, %win : tensor<64xi32>
+      %outbits = arith.select %chosen, %bits, %zeros : tensor<64xi1>, tensor<64xi32>
+      %selectedbits = "tt.reduce"(%outbits) <{axis = 0 : i32}> ({
+      ^bb0(%a: i32, %b: i32):
+        %c = arith.ori %a, %b : i32
+        tt.reduce.return %c : i32
+      }) : (tensor<64xi32>) -> i32
+      %value = tt.bitcast %selectedbits : i32 -> f32
+      %vo = tt.addptr %vbase, %step : !tt.ptr<f32>, i32
+      %io = tt.addptr %obase, %step : !tt.ptr<i32>, i32
+      tt.store %vo, %value : !tt.ptr<f32>
+      tt.store %io, %id : !tt.ptr<i32>
+      %incr = arith.select %chosen, %ones, %zeros : tensor<64xi1>, tensor<64xi32>
+      %next = arith.addi %cursor, %incr : tensor<64xi32>
+      %room = arith.cmpi slt, %next, %ks : tensor<64xi32>
+      %take = arith.andi %room, %chosen : tensor<64xi1>
+      %at = arith.addi %off, %next : tensor<64xi32>
+      %xptr = tt.addptr %xx, %at : tensor<64x!tt.ptr<f32>>, tensor<64xi32>
+      %iptr = tt.addptr %ii, %at : tensor<64x!tt.ptr<i32>>, tensor<64xi32>
+      %xnew = tt.load %xptr, %take, %ninf : tensor<64x!tt.ptr<f32>>
+      %inew = tt.load %iptr, %take, %imax : tensor<64x!tt.ptr<i32>>
+      %xstate = arith.select %chosen, %xnew, %scores : tensor<64xi1>, tensor<64xf32>
+      %istate = arith.select %chosen, %inew, %indices : tensor<64xi1>, tensor<64xi32>
+      scf.yield %xstate, %istate, %next : tensor<64xf32>, tensor<64xi32>, tensor<64xi32>
+    }
+    tt.return
+  }
+}

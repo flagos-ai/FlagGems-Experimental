@@ -1,0 +1,90 @@
+#loc = loc("/root/ops-ttir-dev/vector_add/tmp/scripts/tutorial.py":7:0)
+#loc15 = loc("x_ptr"(#loc))
+#loc16 = loc("y_ptr"(#loc))
+#loc17 = loc("output_ptr"(#loc))
+#loc18 = loc("n_elements"(#loc))
+module attributes {hacc.target = #hacc.target<"Ascend910_9382">} {
+  tt.func public @add_kernel(%x_ptr: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("x_ptr"(#loc)), %y_ptr: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("y_ptr"(#loc)), %output_ptr: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("output_ptr"(#loc)), %n_elements: i32 loc("n_elements"(#loc))) attributes {noinline = false} {
+    %tile = arith.constant 2048 : i32
+    %zero_i = arith.constant 0 : i32
+    %one = arith.constant 1 : i32
+    %pid = tt.get_program_id x : i32
+    %lanes = tt.make_range {end = 2048 : i32, start = 0 : i32} : tensor<2048xi32>
+    %nfull = arith.divsi %n_elements, %tile : i32
+    %cap = arith.constant 64 : i32
+    %remainder = arith.remsi %n_elements, %tile : i32
+    %has_tail = arith.cmpi ne, %remainder, %zero_i : i32
+    %flag = arith.extui %has_tail : i1 to i32
+    %count = arith.addi %nfull, %flag : i32
+    %minus = arith.subi %count, %one : i32
+    %quot = arith.divsi %minus, %cap : i32
+    %per = arith.addi %quot, %one : i32
+    %first = arith.muli %pid, %per : i32
+    %end = arith.addi %first, %per : i32
+    %stop = arith.minsi %end, %nfull : i32
+    scf.for %block = %first to %stop step %one : i32 {
+
+      %off = arith.muli %block, %tile : i32
+      %scalar = tt.splat %off : i32 -> tensor<2048xi32>
+      %indices = arith.addi %scalar, %lanes : tensor<2048xi32>
+      %x_base = tt.splat %x_ptr : !tt.ptr<f32> -> tensor<2048x!tt.ptr<f32>>
+      %x_ptrs = tt.addptr %x_base, %indices : tensor<2048x!tt.ptr<f32>>, tensor<2048xi32>
+      %y_base = tt.splat %y_ptr : !tt.ptr<f32> -> tensor<2048x!tt.ptr<f32>>
+      %y_ptrs = tt.addptr %y_base, %indices : tensor<2048x!tt.ptr<f32>>, tensor<2048xi32>
+      %out_base = tt.splat %output_ptr : !tt.ptr<f32> -> tensor<2048x!tt.ptr<f32>>
+      %out_ptrs = tt.addptr %out_base, %indices : tensor<2048x!tt.ptr<f32>>, tensor<2048xi32>
+      %x = tt.load %x_ptrs : tensor<2048x!tt.ptr<f32>>
+      %y = tt.load %y_ptrs : tensor<2048x!tt.ptr<f32>>
+      %z = arith.addf %x, %y : tensor<2048xf32>
+      tt.store %out_ptrs, %z : tensor<2048x!tt.ptr<f32>>
+    }
+    %from = arith.cmpi sle, %first, %nfull : i32
+    %to = arith.cmpi slt, %nfull, %end : i32
+    %contains = arith.andi %from, %to : i1
+    %emit = arith.andi %has_tail, %contains : i1
+    scf.if %emit {
+
+      %off = arith.muli %nfull, %tile : i32
+      %scalar = tt.splat %off : i32 -> tensor<2048xi32>
+      %indices = arith.addi %scalar, %lanes : tensor<2048xi32>
+      %length = tt.splat %n_elements : i32 -> tensor<2048xi32>
+      %valid = arith.cmpi slt, %indices, %length : tensor<2048xi32>
+      %zero = arith.constant dense<0.0> : tensor<2048xf32>
+      %x_base = tt.splat %x_ptr : !tt.ptr<f32> -> tensor<2048x!tt.ptr<f32>>
+      %x_ptrs = tt.addptr %x_base, %indices : tensor<2048x!tt.ptr<f32>>, tensor<2048xi32>
+      %y_base = tt.splat %y_ptr : !tt.ptr<f32> -> tensor<2048x!tt.ptr<f32>>
+      %y_ptrs = tt.addptr %y_base, %indices : tensor<2048x!tt.ptr<f32>>, tensor<2048xi32>
+      %out_base = tt.splat %output_ptr : !tt.ptr<f32> -> tensor<2048x!tt.ptr<f32>>
+      %out_ptrs = tt.addptr %out_base, %indices : tensor<2048x!tt.ptr<f32>>, tensor<2048xi32>
+      %x = tt.load %x_ptrs, %valid, %zero : tensor<2048x!tt.ptr<f32>>
+      %y = tt.load %y_ptrs, %valid, %zero : tensor<2048x!tt.ptr<f32>>
+      %z = arith.addf %x, %y : tensor<2048xf32>
+      tt.store %out_ptrs, %z, %valid : tensor<2048x!tt.ptr<f32>>
+    }
+    tt.return loc(#loc14)
+  } loc(#loc)
+} loc(#loc)
+#loc1 = loc(unknown)
+#loc2 = loc("/root/ops-ttir-dev/vector_add/tmp/scripts/tutorial.py":16:24)
+#loc3 = loc("/root/ops-ttir-dev/vector_add/tmp/scripts/tutorial.py":21:24)
+#loc4 = loc("/root/ops-ttir-dev/vector_add/tmp/scripts/tutorial.py":22:41)
+#loc5 = loc("/root/ops-ttir-dev/vector_add/tmp/scripts/tutorial.py":22:28)
+#loc6 = loc("/root/ops-ttir-dev/vector_add/tmp/scripts/tutorial.py":24:21)
+#loc7 = loc("/root/ops-ttir-dev/vector_add/tmp/scripts/tutorial.py":27:24)
+#loc8 = loc("/root/ops-ttir-dev/vector_add/tmp/scripts/tutorial.py":27:16)
+#loc9 = loc("/root/ops-ttir-dev/vector_add/tmp/scripts/tutorial.py":28:24)
+#loc10 = loc("/root/ops-ttir-dev/vector_add/tmp/scripts/tutorial.py":28:16)
+#loc11 = loc("/root/ops-ttir-dev/vector_add/tmp/scripts/tutorial.py":29:17)
+#loc12 = loc("/root/ops-ttir-dev/vector_add/tmp/scripts/tutorial.py":31:26)
+#loc13 = loc("/root/ops-ttir-dev/vector_add/tmp/scripts/tutorial.py":31:35)
+#loc14 = loc("/root/ops-ttir-dev/vector_add/tmp/scripts/tutorial.py":31:4)
+#loc19 = loc("pid"(#loc2))
+#loc20 = loc("block_start"(#loc3))
+#loc21 = loc("offsets"(#loc4))
+#loc22 = loc("offsets"(#loc5))
+#loc23 = loc("mask"(#loc6))
+#loc24 = loc("x"(#loc7))
+#loc25 = loc("x"(#loc8))
+#loc26 = loc("y"(#loc9))
+#loc27 = loc("y"(#loc10))
+#loc28 = loc("output"(#loc11))

@@ -1,0 +1,43 @@
+--- baseline/63a1ac9996ef025c90edfbe23845efa40b358b833719a43765fbb3e15f920308.ttir
++++ optimized/a44ee9752ae46850484d80703d2c19e98cef8cc862b2c03fdf5271335ba424d9.ttir
+@@ -8,27 +8,27 @@
+ #loc32 = loc(callsite(#loc12 at #loc27))
+ module {
+   tt.func public @sum_kernel_1(%inp: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("inp"(#loc)), %mid: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("mid"(#loc)), %M: i32 {tt.divisibility = 16 : i32} loc("M"(#loc))) attributes {noinline = false} {
+-    %inp_val = arith.constant dense<0.000000e+00> : tensor<16xf32> loc(#loc20)
+-    %offset = arith.constant 16 : i64 loc(#loc21)
++    %inp_val = arith.constant dense<0.000000e+00> : tensor<256xf32> loc(#loc20)
++    %offset = arith.constant 256 : i64 loc(#loc21)
+     %pid = tt.get_program_id x : i32 loc(#loc29)
+     %pid_0 = arith.extsi %pid : i32 to i64 loc(#loc30)
+     %offset_1 = arith.muli %pid_0, %offset : i64 loc(#loc21)
+-    %offset_2 = tt.make_range {end = 16 : i32, start = 0 : i32} : tensor<16xi32> loc(#loc23)
+-    %offset_3 = arith.extsi %offset_2 : tensor<16xi32> to tensor<16xi64> loc(#loc24)
+-    %offset_4 = tt.splat %offset_1 : i64 -> tensor<16xi64> loc(#loc24)
+-    %offset_5 = arith.addi %offset_4, %offset_3 : tensor<16xi64> loc(#loc24)
+-    %inp_ptrs = tt.splat %inp : !tt.ptr<f32> -> tensor<16x!tt.ptr<f32>> loc(#loc25)
+-    %inp_ptrs_6 = tt.addptr %inp_ptrs, %offset_5 : tensor<16x!tt.ptr<f32>>, tensor<16xi64> loc(#loc25)
++    %offset_2 = tt.make_range {end = 256 : i32, start = 0 : i32} : tensor<256xi32> loc(#loc23)
++    %offset_3 = arith.extsi %offset_2 : tensor<256xi32> to tensor<256xi64> loc(#loc24)
++    %offset_4 = tt.splat %offset_1 : i64 -> tensor<256xi64> loc(#loc24)
++    %offset_5 = arith.addi %offset_4, %offset_3 : tensor<256xi64> loc(#loc24)
++    %inp_ptrs = tt.splat %inp : !tt.ptr<f32> -> tensor<256x!tt.ptr<f32>> loc(#loc25)
++    %inp_ptrs_6 = tt.addptr %inp_ptrs, %offset_5 : tensor<256x!tt.ptr<f32>>, tensor<256xi64> loc(#loc25)
+     %mask = arith.extsi %M : i32 to i64 loc(#loc26)
+-    %mask_7 = tt.splat %mask : i64 -> tensor<16xi64> loc(#loc26)
+-    %mask_8 = arith.cmpi slt, %offset_5, %mask_7 : tensor<16xi64> loc(#loc26)
+-    %inp_val_9 = tt.load %inp_ptrs_6, %mask_8, %inp_val : tensor<16x!tt.ptr<f32>> loc(#loc20)
+-    %sum_val = tt.reshape %inp_val_9 allow_reorder : tensor<16xf32> -> tensor<16xf32> loc(#loc31)
++    %mask_7 = tt.splat %mask : i64 -> tensor<256xi64> loc(#loc26)
++    %mask_8 = arith.cmpi slt, %offset_5, %mask_7 : tensor<256xi64> loc(#loc26)
++    %inp_val_9 = tt.load %inp_ptrs_6, %mask_8, %inp_val : tensor<256x!tt.ptr<f32>> loc(#loc20)
++    %sum_val = tt.reshape %inp_val_9 allow_reorder : tensor<256xf32> -> tensor<256xf32> loc(#loc31)
+     %sum_val_10 = "tt.reduce"(%sum_val) <{axis = 0 : i32}> ({
+     ^bb0(%sum_val_11: f32 loc(callsite(#loc12 at #loc27)), %sum_val_12: f32 loc(callsite(#loc12 at #loc27))):
+       %sum_val_13 = arith.addf %sum_val_11, %sum_val_12 : f32 loc(#loc33)
+       tt.reduce.return %sum_val_13 : f32 loc(#loc31)
+-    }) : (tensor<16xf32>) -> f32 loc(#loc31)
++    }) : (tensor<256xf32>) -> f32 loc(#loc31)
+     %mid_ptr = tt.addptr %mid, %pid_0 : !tt.ptr<f32>, i64 loc(#loc28)
+     tt.store %mid_ptr, %sum_val_10 : !tt.ptr<f32> loc(#loc15)
+     tt.return loc(#loc16)

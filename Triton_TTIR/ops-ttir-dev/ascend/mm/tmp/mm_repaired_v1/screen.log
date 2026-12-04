@@ -1,0 +1,63 @@
+[WARNING] triton.backends.ascend.utils not found. CANN version check skipped.
+Traceback (most recent call last):
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/compiler/compiler.py", line 330, in compile
+    next_module = compile_ir(module, metadata)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py", line 1133, in <lambda>
+    stages["npubin"] = (lambda src, metadata: _compile_linalg_to_npu_bin(src, metadata, options))
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py", line 654, in _compile_linalg_to_npu_bin
+    return linalg_to_bin_enable_npu_compile_A2_A3(linalg, metadata, opt)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py", line 838, in linalg_to_bin_enable_npu_compile_A2_A3
+    ret = subprocess.run(cmd_list, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/usr/local/Ascend/cann-9.0.1/tools/bishengir/bin/bishengir-compile', '/tmp/tmps_95pelr/kernel.mlir', '--target=Ascend910_9382', '--enable-auto-multi-buffer=True', '--enable-auto-bind-sub-block=True', '--link-aicore-bitcode=/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/lib/libdevice.10.bc', '--enable-hfusion-compile=true', '--enable-hivm-compile=true', '--enable-triton-kernel-compile=true', '-o', '/tmp/tmps_95pelr/kernel']' returned non-zero exit status 1.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/root/ops-ttir-dev/ascend_ttir/mm_repaired_v1/run.py", line 92, in <module>
+    for i in a.indices if a.indices else range(31):run(i,a.mode,a.screen)
+                                                   ^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/ops-ttir-dev/ascend_ttir/mm_repaired_v1/run.py", line 61, in run
+    kernels={label:native.from_file(folder/name,opts,abi) for label,name in [('baseline','baseline.ttir'),('candidate','unroll2_v2.ttir')]}
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/ops-ttir-dev/ascend_ttir/native.py", line 42, in from_file
+    ck = triton.compile(str(path), options=options)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/compiler/compiler.py", line 351, in compile
+    raise MLIRCompilationError(stage_name, error_detail) from e
+triton.compiler.errors.MLIRCompilationError: 
+///------------------[ERROR][Triton][BEG]------------------
+[ConvertLinalgIRToBinary] encounters error:
+loc("/root/ops-ttir-dev/ascend_ttir/mm_block_ptr_source_v1.py":8:0): error: Failed to run BiShengHIR pipeline
+
+loc("accumulator"("/root/ops-ttir-dev/ascend_ttir/mm_block_ptr_source_v1.py":47:22)): error: 'scf.for' op 0-th region iter_arg and 0-th yielded value have different type: 'memref<128x32xf32, #hivm.address_space<ub>>' != 'memref<128x32xf32, #hivm.address_space<gm>>'
+loc("accumulator"("/root/ops-ttir-dev/ascend_ttir/mm_block_ptr_source_v1.py":47:22)): error: 'scf.for' op 0-th region iter_arg and 0-th yielded value have different type: 'memref<128x32xf32, #hivm.address_space<cc>>' != 'memref<128x32xf32, #hivm.address_space<gm>>'
+loc("/root/ops-ttir-dev/ascend_ttir/mm_block_ptr_source_v1.py":8:0): error: Failed to run BiShengHIR pipeline
+
+loc("accumulator"("/root/ops-ttir-dev/ascend_ttir/mm_block_ptr_source_v1.py":47:22)): error: 'scf.for' op 0-th region iter_arg and 0-th yielded value have different type: 'memref<128x32xf32, #hivm.address_space<ub>>' != 'memref<128x32xf32, #hivm.address_space<gm>>'
+loc("accumulator"("/root/ops-ttir-dev/ascend_ttir/mm_block_ptr_source_v1.py":47:22)): error: 'scf.for' op 0-th region iter_arg and 0-th yielded value have different type: 'memref<128x32xf32, #hivm.address_space<cc>>' != 'memref<128x32xf32, #hivm.address_space<gm>>'
+loc("/root/ops-ttir-dev/ascend_ttir/mm_block_ptr_source_v1.py":8:0): error: Failed to run BiShengHIR pipeline
+
+loc("accumulator"("/root/ops-ttir-dev/ascend_ttir/mm_block_ptr_source_v1.py":47:22)): error: 'scf.for' op 0-th region iter_arg and 0-th yielded value have different type: 'memref<128x32xf32, #hivm.address_space<ub>>' != 'memref<128x32xf32, #hivm.address_space<gm>>'
+loc("accumulator"("/root/ops-ttir-dev/ascend_ttir/mm_block_ptr_source_v1.py":47:22)): error: 'scf.for' op 0-th region iter_arg and 0-th yielded value have different type: 'memref<128x32xf32, #hivm.address_space<cc>>' != 'memref<128x32xf32, #hivm.address_space<gm>>'
+loc("/root/ops-ttir-dev/ascend_ttir/mm_block_ptr_source_v1.py":8:0): error: Failed to run BiShengHIR pipeline
+
+loc("accumulator"("/root/ops-ttir-dev/ascend_ttir/mm_block_ptr_source_v1.py":47:22)): error: 'scf.for' op 0-th region iter_arg and 0-th yielded value have different type: 'memref<128x32xf32, #hivm.address_space<ub>>' != 'memref<128x32xf32, #hivm.address_space<gm>>'
+loc("accumulator"("/root/ops-ttir-dev/ascend_ttir/mm_block_ptr_source_v1.py":47:22)): error: 'scf.for' op 0-th region iter_arg and 0-th yielded value have different type: 'memref<128x32xf32, #hivm.address_space<cc>>' != 'memref<128x32xf32, #hivm.address_space<gm>>'
+loc("/root/ops-ttir-dev/ascend_ttir/mm_block_ptr_source_v1.py":8:0): error: Failed to run BiShengHIR pipeline
+
+loc("accumulator"("/root/ops-ttir-dev/ascend_ttir/mm_block_ptr_source_v1.py":47:22)): error: 'scf.for' op 0-th region iter_arg and 0-th yielded value have different type: 'memref<128x32xf32, #hivm.address_space<ub>>' != 'memref<128x32xf32, #hivm.address_space<gm>>'
+loc("accumulator"("/root/ops-ttir-dev/ascend_ttir/mm_block_ptr_source_v1.py":47:22)): error: 'scf.for' op 0-th region iter_arg and 0-th yielded value have different type: 'memref<128x32xf32, #hivm.address_space<cc>>' != 'memref<128x32xf32, #hivm.address_space<gm>>'
+[ERROR] Failed to run BiShengIR pipeline
+
+
+[INFO]: The compiled kernel cache is in /root/.triton/cache/V6OK6RR7GU3NBQZAJFD7N6MMSOVTF35SJ3WXEZK5D3WBHYXI7A4A
+
+///------------------[ERROR][Triton][END]------------------
+
+[ERROR] 2026-12-03-12:14:56 (PID:1671423, Device:0, RankID:-1) ERR99999 UNKNOWN applicaiton exception

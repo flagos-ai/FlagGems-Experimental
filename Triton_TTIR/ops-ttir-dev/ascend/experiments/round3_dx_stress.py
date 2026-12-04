@@ -1,0 +1,1 @@
+../layer_norm_backward_dx/tmp/scripts/round3_dx_stress.py

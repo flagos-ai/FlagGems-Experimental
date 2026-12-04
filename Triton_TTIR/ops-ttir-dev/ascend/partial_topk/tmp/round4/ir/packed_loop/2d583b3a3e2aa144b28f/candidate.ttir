@@ -1,0 +1,102 @@
+#loc = loc("/root/ops-ttir-dev/partial_topk/tmp/scripts/frozen_baseline.py":8:0)
+#loc2 = loc(unknown)
+#loc17 = loc("/root/ops-ttir-dev/partial_topk/tmp/scripts/frozen_baseline.py":19:30)
+#loc22 = loc("/root/ops-ttir-dev/partial_topk/tmp/scripts/frozen_baseline.py":21:61)
+#loc37 = loc("X"(#loc))
+#loc38 = loc("I"(#loc))
+#loc39 = loc("V"(#loc))
+#loc40 = loc("O"(#loc))
+#loc55 = loc("best"(#loc17))
+#loc58 = loc("best_id"(#loc22))
+#loc64 = loc(callsite(#loc2 at #loc55))
+#loc66 = loc(callsite(#loc2 at #loc58))
+module attributes {hacc.target = #hacc.target<"Ascend910_9382">} {
+  tt.func public @partial_select(%X: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("X"(#loc)), %I: !tt.ptr<i32> {tt.divisibility = 16 : i32} loc("I"(#loc)), %V: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("V"(#loc)), %O: !tt.ptr<i32> {tt.divisibility = 16 : i32} loc("O"(#loc))) attributes {noinline = false} {
+    %row = tt.get_program_id x : i32
+    %chunk = tt.get_program_id y : i32
+    %stride = arith.constant 512 : i32
+    %width = arith.constant 512 : i32
+    %outchunks = arith.constant 1 : i32
+    %k = arith.constant 8 : i32
+    %zero = arith.constant 0 : i32
+    %one = arith.constant 1 : i32
+    %s32 = arith.constant 32 : i64
+    %s1 = arith.constant 1 : i64
+    %smax = arith.constant 2147483647 : i32
+    %imin = arith.constant -2147483648 : i32
+    %zeros = arith.constant dense<0> : tensor<512xi32>
+    %imax = arith.constant dense<2147483647> : tensor<512xi32>
+    %sign = arith.constant dense<-2147483648> : tensor<512xi32>
+    %sz = arith.constant dense<31> : tensor<512xi32>
+    %w32 = arith.constant dense<32> : tensor<512xi64>
+    %w1 = arith.constant dense<1> : tensor<512xi64>
+    %ninf = arith.constant dense<0xFF800000> : tensor<512xf32>
+    %rowoff = arith.muli %row, %stride : i32
+    %xbase = tt.addptr %X, %rowoff : !tt.ptr<f32>, i32
+    %lane = tt.make_range {end = 512 : i32, start = 0 : i32} : tensor<512xi32>
+    %start = arith.muli %chunk, %width : i32
+    %startvec = tt.splat %start : i32 -> tensor<512xi32>
+    %col = arith.addi %lane, %startvec : tensor<512xi32>
+    %length = tt.splat %stride : i32 -> tensor<512xi32>
+    %valid = arith.cmpi slt, %col, %length : tensor<512xi32>
+    %xp = tt.splat %xbase : !tt.ptr<f32> -> tensor<512x!tt.ptr<f32>>
+    %xa = tt.addptr %xp, %col : tensor<512x!tt.ptr<f32>>, tensor<512xi32>
+    %values = tt.load %xa, %valid, %ninf : tensor<512x!tt.ptr<f32>>
+    %outrow = arith.muli %row, %outchunks : i32
+    %outchunk = arith.addi %outrow, %chunk : i32
+    %outoff = arith.muli %outchunk, %k : i32
+    %vo = tt.addptr %V, %outoff : !tt.ptr<f32>, i32
+    %io = tt.addptr %O, %outoff : !tt.ptr<i32>, i32
+    %ibase = tt.addptr %I, %rowoff : !tt.ptr<i32>, i32
+    %ip = tt.splat %ibase : !tt.ptr<i32> -> tensor<512x!tt.ptr<i32>>
+    %ia = tt.addptr %ip, %col : tensor<512x!tt.ptr<i32>>, tensor<512xi32>
+    %ids = tt.load %ia, %valid, %imax : tensor<512x!tt.ptr<i32>>
+    %bits = tt.bitcast %values : tensor<512xf32> -> tensor<512xi32>
+    %mag = arith.andi %bits, %imax : tensor<512xi32>
+    %iszero = arith.cmpi eq, %mag, %zeros : tensor<512xi32>
+    %norm = arith.select %iszero, %zeros, %bits : tensor<512xi1>, tensor<512xi32>
+    %neg = arith.cmpi slt, %norm, %zeros : tensor<512xi32>
+    %flip = arith.select %neg, %imax, %zeros : tensor<512xi1>, tensor<512xi32>
+    %key = arith.xori %norm, %flip : tensor<512xi32>
+    %origsign = arith.shrui %bits, %sz : tensor<512xi32>
+    %rev = arith.subi %imax, %ids : tensor<512xi32>
+    %rv = arith.extui %rev : tensor<512xi32> to tensor<512xi64>
+    %lo = arith.shli %rv, %w1 : tensor<512xi64>
+    %sg = arith.extui %origsign : tensor<512xi32> to tensor<512xi64>
+    %detail = arith.ori %lo, %sg : tensor<512xi64>
+    %hi = arith.extsi %key : tensor<512xi32> to tensor<512xi64>
+    %order = arith.shli %hi, %w32 : tensor<512xi64>
+    %initial = arith.ori %order, %detail : tensor<512xi64>
+    %empty = arith.constant dense<-9187343244130779135> : tensor<512xi64>
+    %done = scf.for %step = %zero to %k step %one iter_args(%current = %initial) -> (tensor<512xi64>) : i32 {
+      %win = "tt.reduce"(%current) <{axis = 0 : i32}> ({
+      ^bb0(%l: i64, %r: i64):
+        %m = arith.maxsi %l, %r : i64
+        tt.reduce.return %m : i64
+      }) : (tensor<512xi64>) -> i64
+      %hiwin = arith.shrsi %win, %s32 : i64
+      %winkey = arith.trunci %hiwin : i64 to i32
+      %negwin = arith.cmpi slt, %winkey, %zero : i32
+      %unflip = arith.select %negwin, %smax, %zero : i32
+      %fpbits = arith.xori %winkey, %unflip : i32
+      %signbit64 = arith.andi %win, %s1 : i64
+      %signbit = arith.trunci %signbit64 : i64 to i32
+      %sgmask = arith.muli %signbit, %imin : i32
+      %exact = arith.ori %fpbits, %sgmask : i32
+      %value = tt.bitcast %exact : i32 -> f32
+      %idshift = arith.shrui %win, %s1 : i64
+      %idlow = arith.trunci %idshift : i64 to i32
+      %idrev = arith.andi %idlow, %smax : i32
+      %id = arith.subi %smax, %idrev : i32
+      %vout = tt.addptr %vo, %step : !tt.ptr<f32>, i32
+      %iout = tt.addptr %io, %step : !tt.ptr<i32>, i32
+      tt.store %vout, %value : !tt.ptr<f32>
+      tt.store %iout, %id : !tt.ptr<i32>
+      %wvec = tt.splat %win : i64 -> tensor<512xi64>
+      %match = arith.cmpi eq, %current, %wvec : tensor<512xi64>
+      %next = arith.select %match, %empty, %current : tensor<512xi1>, tensor<512xi64>
+      scf.yield %next : tensor<512xi64>
+    }
+    tt.return
+  }
+}

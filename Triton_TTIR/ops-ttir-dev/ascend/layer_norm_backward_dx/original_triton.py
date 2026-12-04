@@ -1,0 +1,1 @@
+../../H100/layer_norm_backward_dx/tmp/scripts/tutorial.py

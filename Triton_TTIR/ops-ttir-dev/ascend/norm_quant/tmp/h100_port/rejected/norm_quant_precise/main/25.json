@@ -1,0 +1,11 @@
+{
+  "op": "norm_quant",
+  "index": 25,
+  "shape": [
+    2048,
+    1024
+  ],
+  "device": "10",
+  "status": "FAIL",
+  "error": "Traceback (most recent call last):\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/compiler/compiler.py\", line 330, in compile\n    next_module = compile_ir(module, metadata)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py\", line 1126, in <lambda>\n    stages[\"ttadapter\"] = lambda src, metadata: ttir_to_linalg(src, metadata, options, named_ops=True)\n                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py\", line 194, in ttir_to_linalg\n    pm.run(mod)\nRuntimeError: PassManager::run failed\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/root/ops-ttir-dev/ascend_ttir/h100_port.py\", line 102, in <module>\n    try: data=run(row,args.mode)\n              ^^^^^^^^^^^^^^^^^^\n  File \"/root/ops-ttir-dev/ascend_ttir/h100_port.py\", line 72, in run\n    case,kernels,r = prepare(row)\n                     ^^^^^^^^^^^^\n  File \"/root/ops-ttir-dev/ascend_ttir/h100_port.py\", line 59, in prepare\n    ck = native.from_file(path,options,abi)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/ops-ttir-dev/ascend_ttir/native.py\", line 42, in from_file\n    ck = triton.compile(str(path), options=options)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/compiler/compiler.py\", line 351, in compile\n    raise MLIRCompilationError(stage_name, error_detail) from e\ntriton.compiler.errors.MLIRCompilationError: \n///------------------[ERROR][Triton][BEG]------------------\n[ConvertTritonIRToLinalgIR] encounters error:\nPassManager::run failed\n\n[INFO]: The compiled kernel cache is in /tmp/h100-port-cache-10/AGL6SNSL35W5SOUYAUYL5HAH5IV5MO3GX6JTO7ZYI73TAHXQJCCA\n\n///------------------[ERROR][Triton][END]------------------\n\n"
+}

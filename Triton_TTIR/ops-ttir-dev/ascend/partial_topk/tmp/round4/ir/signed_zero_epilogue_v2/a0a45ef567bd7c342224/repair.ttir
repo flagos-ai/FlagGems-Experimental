@@ -1,0 +1,39 @@
+module attributes {hacc.target = #hacc.target<"Ascend910_9382">} {
+  tt.func public @restore_selected_zero(%X: !tt.ptr<i32>, %PV: !tt.ptr<i32>, %PI: !tt.ptr<i32>, %V: !tt.ptr<i32>, %I: !tt.ptr<i32>) {
+    %row = tt.get_program_id x : i32
+    %chunk = tt.get_program_id y : i32
+    %n = arith.constant 131072 : i32
+    %chunks = arith.constant 128 : i32
+    %k = arith.constant 8 : i32
+    %zero = arith.constant 0 : i32
+    %one = arith.constant 1 : i32
+    %mask = arith.constant 2147483647 : i32
+    %idxrow = arith.muli %row, %n : i32
+    %x = tt.addptr %X, %idxrow : !tt.ptr<i32>, i32
+    %local = arith.cmpi slt, %chunk, %chunks : i32
+    %ob = arith.muli %row, %k : i32
+    %r = arith.muli %row, %chunks : i32
+    %c = arith.addi %r, %chunk : i32
+    %pb = arith.muli %c, %k : i32
+    %outp = tt.addptr %PV, %pb : !tt.ptr<i32>, i32
+    %idxp = tt.addptr %PI, %pb : !tt.ptr<i32>, i32
+    %outf = tt.addptr %V, %ob : !tt.ptr<i32>, i32
+    %idxf = tt.addptr %I, %ob : !tt.ptr<i32>, i32
+    %out = arith.select %local, %outp, %outf : !tt.ptr<i32>
+    %ids = arith.select %local, %idxp, %idxf : !tt.ptr<i32>
+    scf.for %i = %zero to %k step %one : i32 {
+      %p = tt.addptr %out, %i : !tt.ptr<i32>, i32
+      %v = tt.load %p : !tt.ptr<i32>
+      %abs = arith.andi %v, %mask : i32
+      %iszero = arith.cmpi eq, %abs, %zero : i32
+      scf.if %iszero {
+        %ip = tt.addptr %ids, %i : !tt.ptr<i32>, i32
+        %id = tt.load %ip : !tt.ptr<i32>
+        %xp = tt.addptr %x, %id : !tt.ptr<i32>, i32
+        %bits = tt.load %xp : !tt.ptr<i32>
+        tt.store %p, %bits : !tt.ptr<i32>
+      }
+    }
+    tt.return
+  }
+}

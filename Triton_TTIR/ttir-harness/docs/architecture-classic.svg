@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="title desc">
+  <title id="title">Architecture and Workflow of ttir-harness</title>
+  <desc id="desc">One run freezes a kernel and shape. The source is timed, its Triton IR is exported, and the rebuilt file must match source binary and outputs. The proposer receives session context and submits an edit tied to the current parent hash. Each measurement block checks reference outputs and times the candidate against the parent and frozen file baseline, with a baseline self-comparison to estimate noise. Screen and confirm use independent workers and seeds. Both must pass to promote. In default adaptive mode, an explicit stall or two consecutive misses enable knowledge-assisted proposals. Finish uses a fresh seed to recheck the selected candidate against both its parent and baseline, falling back along the lineage as needed. Verify checks a candidate independently. Replay retimes the selected file on the requested seed.</desc>
+  <style>
+    text { font-family: "DejaVu Sans", Arial, sans-serif; }
+    .heading { font-size: 31px; font-weight: bold; fill: #161719; }
+    .subtitle { font-size: 17px; font-style: italic; fill: #45474b; }
+    .title-node { font-size: 19px; font-weight: bold; fill: #15191d; }
+    .detail { font-size: 15.5px; font-style: italic; fill: #39434a; }
+    .phase { font-size: 17.5px; font-weight: bold; }
+    .legend { font-size: 16px; fill: #43454a; }
+    .edge-note { font-size: 15px; font-style: italic; }
+    .footer { font-size: 15.5px; font-weight: bold; }
+</style>
+  <defs>
+    <marker id="tip-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L8 5 L1 9" fill="none" stroke="#2467a5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="tip-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L8 5 L1 9" fill="none" stroke="#237247" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="tip-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L8 5 L1 9" fill="none" stroke="#614196" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="tip-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L8 5 L1 9" fill="none" stroke="#a94c09" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="tip-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L8 5 L1 9" fill="none" stroke="#61656a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker id="tip-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M1 1 L8 5 L1 9" fill="none" stroke="#af3d54" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1280" height="720" rx="0" fill="#ffffff" />
+  <g id="heading">
+    <text x="640" y="39" text-anchor="middle" class="heading">Architecture and Workflow of ttir-harness</text>
+    <text x="640" y="66" text-anchor="middle" class="subtitle">One kernel and one fixed shape per run. Each TTIR edit is tested against its parent and the frozen file baseline.</text>
+  </g>
+  <path d="M24 78H1256" stroke="#bec0c2" stroke-width="1" />
+  <path d="M24 114H1256" stroke="#bec0c2" stroke-width="1" />
+  <path d="M24 677H1256" stroke="#bec0c2" stroke-width="1" />
+  <g id="legend">
+    <text x="39" y="102" text-anchor="start" class="legend" font-weight="bold">Legend</text>
+    <rect x="149" y="87" width="30" height="20" rx="4" fill="#cce2f7" stroke="#2467a5" stroke-width="1.6" />
+    <text x="189" y="102" text-anchor="start" class="legend">Init / frozen</text>
+    <rect x="365" y="87" width="30" height="20" rx="4" fill="#c9ecd4" stroke="#237247" stroke-width="1.6" />
+    <text x="405" y="102" text-anchor="start" class="legend">Worker / accepted</text>
+    <rect x="640" y="87" width="30" height="20" rx="4" fill="#e3def5" stroke="#614196" stroke-width="1.6" />
+    <text x="680" y="102" text-anchor="start" class="legend">Session control</text>
+    <rect x="876" y="87" width="30" height="20" rx="4" fill="#fde6c4" stroke="#a94c09" stroke-width="1.6" />
+    <text x="916" y="102" text-anchor="start" class="legend">Knowledge / stall</text>
+    <rect x="1113" y="87" width="30" height="20" rx="4" fill="#eeeeee" stroke="#61656a" stroke-width="1.6" />
+    <text x="1153" y="102" text-anchor="start" class="legend">File / record</text>
+  </g>
+  <rect x="24" y="121" width="1232" height="102" rx="16" fill="#f4f9fd" stroke="#7c9eba" stroke-width="1.5" />
+  <rect x="24" y="231" width="1232" height="302" rx="16" fill="#f7f4fb" stroke="#a08db7" stroke-width="1.5" />
+  <rect x="24" y="542" width="1232" height="125" rx="16" fill="#f3f9f5" stroke="#7ca88c" stroke-width="1.5" />
+  <g id="initialization">
+    <text x="1237" y="145" text-anchor="end" class="phase" fill="#2467a5">(a) Initialization</text>
+    <rect x="43" y="153" width="191" height="57" rx="10" fill="#cce2f7" stroke="#2467a5" stroke-width="1.8" />
+    <text x="138.5" y="177.5" text-anchor="middle" class="title-node">Triton source</text>
+    <text x="138.5" y="199.5" text-anchor="middle" class="detail">kernel + case</text>
+    <rect x="263" y="153" width="169" height="57" rx="10" fill="#cce2f7" stroke="#2467a5" stroke-width="1.8" />
+    <text x="347.5" y="177.5" text-anchor="middle" class="title-node">init</text>
+    <text x="347.5" y="199.5" text-anchor="middle" class="detail">freeze input shape</text>
+    <rect x="461" y="153" width="230" height="57" rx="10" fill="#cce2f7" stroke="#2467a5" stroke-width="1.8" />
+    <text x="576.0" y="177.5" text-anchor="middle" class="title-node">JIT compile</text>
+    <text x="576.0" y="199.5" text-anchor="middle" class="detail">time source and export IR</text>
+    <rect x="720" y="153" width="221" height="57" rx="10" fill="#cce2f7" stroke="#2467a5" stroke-width="1.8" />
+    <text x="830.5" y="177.5" text-anchor="middle" class="title-node">baseline.ttir</text>
+    <text x="830.5" y="199.5" text-anchor="middle" class="detail">recompile from file</text>
+    <rect x="970" y="153" width="268" height="57" rx="10" fill="#eeeeee" stroke="#61656a" stroke-width="1.8" />
+    <text x="1104.0" y="177.5" text-anchor="middle" class="title-node">File identity check</text>
+    <text x="1104.0" y="199.5" text-anchor="middle" class="detail">match binary and outputs</text>
+    <path d="M238 181H258" fill="none" stroke="#2467a5" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-blue)" />
+    <path d="M436 181H456" fill="none" stroke="#2467a5" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-blue)" />
+    <path d="M695 181H715" fill="none" stroke="#2467a5" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-blue)" />
+    <path d="M945 181H965" fill="none" stroke="#2467a5" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-blue)" />
+  </g>
+  <g id="optimization-loop">
+    <text x="40" y="259" text-anchor="start" class="phase" fill="#614196">(b) Optimization Loop</text>
+    <path d="M1104 211V218Q1104 227 1095 227H652Q644 227 644 235V245" fill="none" stroke="#614196" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-purple)" />
+    <rect x="475" y="248" width="339" height="53" rx="10" fill="#e3def5" stroke="#614196" stroke-width="1.8" />
+    <text x="644.5" y="270.5" text-anchor="middle" class="title-node">Session state</text>
+    <text x="644.5" y="292.5" text-anchor="middle" class="detail">current TTIR · parent hash · phase</text>
+    <path d="M510 302V305Q510 310 505 310H143Q134 310 134 319V328" fill="none" stroke="#614196" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#tip-purple)" />
+    <text x="314" y="303" text-anchor="middle" class="edge-note" fill="#614196">context JSON</text>
+    <path d="M473 270H43Q33 270 33 280V609Q33 619 43 619H48" fill="none" stroke="#614196" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#tip-purple)" />
+    <text x="345" y="264" text-anchor="middle" class="edge-note" fill="#614196">finish or round limit</text>
+    <path d="M1147 399V415Q1147 423 1138 423H166Q157 423 157 414V400" fill="none" stroke="#614196" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4" marker-end="url(#tip-purple)" />
+    <text x="692" y="417" text-anchor="middle" class="edge-note" fill="#614196">next round with the same parent</text>
+    <path d="M1174 399V464Q1174 472 1165 472H786" fill="none" stroke="#a94c09" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-orange)" />
+    <text x="993" y="465" text-anchor="middle" class="edge-note" fill="#a94c09">2 consecutive misses</text>
+    <path d="M390 478H103Q94 478 94 469V400" fill="none" stroke="#a94c09" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-orange)" />
+    <text x="241" y="470" text-anchor="middle" class="edge-note" fill="#a94c09">cite knowledge in the next edit</text>
+    <path d="M275 510H311Q325 510 338 504L390 485" fill="none" stroke="#a94c09" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-orange)" />
+    <text x="269" y="515" text-anchor="end" class="edge-note" fill="#a94c09">explicit stall</text>
+    <rect x="43" y="330" width="186" height="67" rx="10" fill="#e3def5" stroke="#614196" stroke-width="1.8" />
+    <text x="136.0" y="359.5" text-anchor="middle" class="title-node">Proposer</text>
+    <text x="136.0" y="381.5" text-anchor="middle" class="detail">agent or custom CLI</text>
+    <rect x="265" y="330" width="211" height="67" rx="10" fill="#eeeeee" stroke="#61656a" stroke-width="1.8" />
+    <text x="370.5" y="359.5" text-anchor="middle" class="title-node">candidate.ttir</text>
+    <text x="370.5" y="381.5" text-anchor="middle" class="detail">method.json + hash</text>
+    <rect x="510" y="323" width="300" height="79" rx="10" fill="#c9ecd4" stroke="#237247" stroke-width="1.8" />
+    <text x="660.0" y="350.5" text-anchor="middle" class="title-node">Measurement workers</text>
+    <text x="660.0" y="371.5" text-anchor="middle" class="detail">verify outputs · paired timings</text>
+    <text x="660.0" y="390.5" text-anchor="middle" class="detail">screen → confirm · fresh seeds</text>
+    <path d="M232 363H260" fill="none" stroke="#61656a" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-gray)" />
+    <path d="M479 363H506" fill="none" stroke="#61656a" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-gray)" />
+    <path d="M814 363H845" fill="none" stroke="#237247" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-green)" />
+    <path d="M849 363 L935 311 L1021 363 L935 408 Z" fill="#e3def5" stroke="#614196" stroke-width="2" />
+    <text x="935" y="360" text-anchor="middle" class="title-node">assess()</text>
+    <text x="935" y="379" text-anchor="middle" class="detail">both pass?</text>
+    <path d="M935 309V285Q935 276 926 276H818" fill="none" stroke="#237247" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-green)" />
+    <text x="938" y="269" text-anchor="middle" class="edge-note" fill="#237247">yes · promote candidate</text>
+    <path d="M1024 363H1054" fill="none" stroke="#af3d54" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-rose)" />
+    <text x="1039" y="353" text-anchor="middle" class="edge-note" fill="#af3d54">no</text>
+    <rect x="1058" y="330" width="180" height="67" rx="10" fill="#fce8e9" stroke="#af3d54" stroke-width="1.8" />
+    <text x="1148.0" y="359.5" text-anchor="middle" class="title-node">Keep parent</text>
+    <text x="1148.0" y="381.5" text-anchor="middle" class="detail">record the miss</text>
+    <rect x="394" y="446" width="387" height="62" rx="10" fill="#fde6c4" stroke="#a94c09" stroke-width="1.8" />
+    <text x="587.5" y="473.0" text-anchor="middle" class="title-node">Knowledge phase</text>
+    <text x="587.5" y="495.0" text-anchor="middle" class="detail">adaptive mode · rules, notes and past rounds</text>
+    <text x="809" y="498" text-anchor="start" class="edge-note" font-weight="bold" fill="#614196">Default block gate</text>
+    <text x="974" y="498" text-anchor="start" class="edge-note" fill="#42464b">wins ≥ 75% · A/A noise ≤ 5%</text>
+    <text x="809" y="520" text-anchor="start" class="edge-note" fill="#42464b">Beat baseline · gain over parent ≥ max(2%, 2 × noise).</text>
+  </g>
+  <g id="finalization">
+    <text x="40" y="568" text-anchor="start" class="phase" fill="#237247">(c) Finalization and Outputs</text>
+    <rect x="51" y="591" width="124" height="56" rx="10" fill="#c9ecd4" stroke="#237247" stroke-width="1.8" />
+    <text x="113.0" y="615.0" text-anchor="middle" class="title-node">finish</text>
+    <text x="113.0" y="637.0" text-anchor="middle" class="detail">end the search</text>
+    <rect x="203" y="585" width="303" height="69" rx="10" fill="#c9ecd4" stroke="#237247" stroke-width="1.8" />
+    <text x="354.5" y="607.5" text-anchor="middle" class="title-node">Final recheck</text>
+    <text x="354.5" y="628.5" text-anchor="middle" class="detail">compare to parent and baseline</text>
+    <text x="354.5" y="647.5" text-anchor="middle" class="detail">fresh seed · fallback if needed</text>
+    <path d="M179 619H198" fill="none" stroke="#237247" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-green)" />
+    <path d="M510 618H544" fill="none" stroke="#237247" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-green)" />
+    <path d="M530 618V583Q530 578 536 578H1105Q1111 578 1111 584V590" fill="none" stroke="#61656a" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-gray)" />
+    <path d="M872 578V590" fill="none" stroke="#61656a" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip-gray)" />
+    <rect x="549" y="594" width="195" height="54" rx="10" fill="#cce2f7" stroke="#2467a5" stroke-width="1.8" />
+    <text x="646.5" y="617.0" text-anchor="middle" class="title-node">optimized.ttir</text>
+    <text x="646.5" y="639.0" text-anchor="middle" class="detail">and report.md</text>
+    <rect x="760" y="594" width="230" height="54" rx="10" fill="#eeeeee" stroke="#61656a" stroke-width="1.8" />
+    <text x="875.0" y="617.0" text-anchor="middle" class="title-node">optimized_triton.py</text>
+    <text x="875.0" y="639.0" text-anchor="middle" class="detail">if source port is verified</text>
+    <rect x="1009" y="594" width="229" height="54" rx="10" fill="#fde6c4" stroke="#a94c09" stroke-width="1.8" />
+    <text x="1123.5" y="617.0" text-anchor="middle" class="title-node">knowledge/learned/</text>
+    <text x="1123.5" y="639.0" text-anchor="middle" class="detail">notes for retained edits</text>
+  </g>
+  <g id="subcommands">
+    <text x="40" y="703" text-anchor="start" class="legend" font-weight="bold">Subcommands</text>
+    <rect x="208" y="685" width="53" height="24" rx="2" fill="#ffffff" stroke="#2467a5" stroke-width="1.35" />
+    <text x="234.5" y="703" text-anchor="middle" class="footer" fill="#2467a5">init</text>
+    <rect x="332" y="685" width="49" height="24" rx="2" fill="#ffffff" stroke="#614196" stroke-width="1.35" />
+    <text x="356.5" y="703" text-anchor="middle" class="footer" fill="#614196">try</text>
+    <rect x="457" y="685" width="76" height="24" rx="2" fill="#ffffff" stroke="#a94c09" stroke-width="1.35" />
+    <text x="495.0" y="703" text-anchor="middle" class="footer" fill="#a94c09">stalled</text>
+    <rect x="605" y="685" width="69" height="24" rx="2" fill="#ffffff" stroke="#237247" stroke-width="1.35" />
+    <text x="639.5" y="703" text-anchor="middle" class="footer" fill="#237247">finish</text>
+    <rect x="749" y="685" width="77" height="24" rx="2" fill="#ffffff" stroke="#237247" stroke-width="1.35" />
+    <text x="787.5" y="703" text-anchor="middle" class="footer" fill="#237247">replay</text>
+    <rect x="908" y="685" width="70" height="24" rx="2" fill="#ffffff" stroke="#237247" stroke-width="1.35" />
+    <text x="943.0" y="703" text-anchor="middle" class="footer" fill="#237247">verify</text>
+    <rect x="1058" y="685" width="71" height="24" rx="2" fill="#ffffff" stroke="#614196" stroke-width="1.35" />
+    <text x="1093.5" y="703" text-anchor="middle" class="footer" fill="#614196">drive</text>
+    <rect x="1172" y="685" width="83" height="24" rx="2" fill="#ffffff" stroke="#61656a" stroke-width="1.35" />
+    <text x="1213.5" y="703" text-anchor="middle" class="footer" fill="#61656a">context</text>
+  </g>
+</svg>

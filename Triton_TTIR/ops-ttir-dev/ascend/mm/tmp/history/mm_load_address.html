@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>Triton MM load 地址示意</title>
+<style>
+body{font:16px system-ui,sans-serif;color:#243047;background:#f5f7fb;max-width:1120px;margin:28px auto;padding:0 20px}h1{font-size:25px}h2{font-size:20px}code{font-family:monospace}button{padding:8px 16px;margin-right:8px;border:1px solid #acbbd1;background:white;border-radius:7px;cursor:pointer}button.active{background:#245cdc;color:white}.panel{background:white;border-radius:12px;padding:20px;margin:18px 0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:30px}.matrix{display:grid;gap:5px;margin:14px 0}.cell{min-height:42px;border:1px solid #cad3e0;border-radius:5px;display:flex;align-items:center;justify-content:center;cursor:pointer;font:15px monospace}.source .cell{cursor:default}.wrap{border:2px solid #e69525}.chosen{background:#c7defe;border-color:#245cdc}.masked{background:#eceef2;color:#9298a3;cursor:pointer}.selected{outline:3px solid #245cdc}.formula{font:16px monospace;line-height:1.8;background:#f1f5fd;padding:14px;border-radius:8px;min-height:76px}.note{color:#576479;line-height:1.7}.legend{font-size:14px}.arrow{font-size:22px;color:#245cdc}
+</style>
+<h1>Triton MM：从 offset 广播到 load 地址</h1>
+<p>示例：M=N=K=6，BLOCK_M=BLOCK_N=BLOCK_K=4，pid_m=pid_n=1；A、B 连续行主序，FP16。数字都是相对各自基址的<strong>元素 offset</strong>。</p>
+<p>原始行/列索引 [4,5,6,7] → 取余后 [4,5,0,1]；offs_k=[0,1,2,3]。</p>
+<button id="k0" onclick="setK(0)">第 0 个 K 块</button><button id="k1" onclick="setK(1)">第 1 个 K 块（尾块）</button>
+<span id="mask"></span>
+<div class="panel"><h2>A：行向量 × 列向量 → 4×4 地址网格</h2><div class="pair"><div><b>A[6,6] 的物理元素 offset</b><div id="srcA" class="matrix source"></div><span class="note">蓝色格是当前 tile 的有效读取位置。</span></div><div><b>a_ptrs 的 4×4 网格</b><div id="tileA" class="matrix"></div><div class="formula" id="formulaA"></div></div></div></div>
+<div class="panel"><h2>B：K 行向量 × 输出列向量 → 4×4 地址网格</h2><div class="pair"><div><b>B[6,6] 的物理元素 offset</b><div id="srcB" class="matrix source"></div><span class="note">蓝色格是当前 tile 的有效读取位置。</span></div><div><b>b_ptrs 的 4×4 网格</b><div id="tileB" class="matrix"></div><div class="formula" id="formulaB"></div></div></div></div>
+<p class="legend">橙色边框：行或输出列经过 %6 回绕。灰色：mask 为 false，load 返回 0，不读取该地址。点击右侧格子查看计算式。</p>
+<div class="panel note">A 的 mask 按 K 列广播，B 的 mask 按 K 行广播。第 1 块的有效全局 K 索引只有 [4,5]。重复的回绕行/列用于加载边界处理；最终 C 的写回仍需用未回绕索引判断 row&lt;M、col&lt;N。<br>该图解释的是源码/TTIR 的地址语义，并不表示硬件逐元素串行执行。最终加载方式取决于后续编译。</div>
+<script>
+let k=0;const wrapped=[4,5,0,1];let selected={A:[0,0],B:[0,0]};
+function offset(kind,r,c){return kind==='A'?wrapped[r]*6+(k*4+c):(k*4+r)*6+wrapped[c]}
+function valid(kind,r,c){return (kind==='A'?c:r)<6-k*4}
+function render(kind){
+ let src=document.getElementById('src'+kind),tile=document.getElementById('tile'+kind);src.innerHTML='';tile.innerHTML='';src.style.gridTemplateColumns='repeat(6,1fr)';tile.style.gridTemplateColumns='repeat(4,1fr)';let touched=new Set();
+ for(let r=0;r<4;r++)for(let c=0;c<4;c++)if(valid(kind,r,c))touched.add(offset(kind,r,c));
+ const [sr,sc]=selected[kind],chosen=valid(kind,sr,sc)?offset(kind,sr,sc):-1;
+ for(let i=0;i<36;i++){let el=document.createElement('div');el.className='cell'+(touched.has(i)?' chosen':'')+(chosen===i?' selected':'');el.textContent=i;el.title=kind+'['+Math.floor(i/6)+','+i%6+']';src.appendChild(el)}
+ for(let r=0;r<4;r++)for(let c=0;c<4;c++){let el=document.createElement('div'),ok=valid(kind,r,c),wrap=(kind==='A'?r:c)>=2;el.className='cell'+(!ok?' masked':'')+(wrap?' wrap':'')+(r===sr&&c===sc?' selected':'');el.textContent=ok?offset(kind,r,c):offset(kind,r,c)+' → 0';el.onclick=()=>{selected[kind]=[r,c];render(kind)};tile.appendChild(el)}
+ let addr=offset(kind,sr,sc),ok=valid(kind,sr,sc),expression=kind==='A'?wrapped[sr]+'×6 + ('+k+'×4+'+sc+')': '('+k+'×4+'+sr+')×6 + '+wrapped[sc];
+ document.getElementById('formula'+kind).textContent=kind+' tile['+sr+','+sc+']: offset = '+expression+' = '+addr+'\n'+(ok?'地址 = '+kind+'_base + '+addr+'×2 字节；读取该元素。':'mask=false：返回 0，不读取这个候选地址。');document.getElementById('formula'+kind).style.whiteSpace='pre-wrap';
+}
+function setK(value){k=value;document.getElementById('k0').className=k===0?'active':'';document.getElementById('k1').className=k===1?'active':'';document.getElementById('mask').textContent='全局 K = ['+[0,1,2,3].map(i=>k*4+i).join(',')+']；mask = ['+[0,1,2,3].map(i=>i<6-k*4?'T':'F').join(',')+']';render('A');render('B')}
+setK(0);
+</script></html>

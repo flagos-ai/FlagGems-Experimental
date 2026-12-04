@@ -1,0 +1,16 @@
+module attributes {hacc.target = #hacc.target<"Ascend910_9382">} {
+  tt.func public @test_bounded_rne(%X: !tt.ptr<f32>, %Q: !tt.ptr<i8>) {
+    %offset = tt.make_range {end = 1024 : i32, start = 0 : i32} : tensor<1024xi32>
+    %xbase = tt.splat %X : !tt.ptr<f32> -> tensor<1024x!tt.ptr<f32>>
+    %qbase = tt.splat %Q : !tt.ptr<i8> -> tensor<1024x!tt.ptr<i8>>
+    %xptr = tt.addptr %xbase, %offset : tensor<1024x!tt.ptr<f32>>, tensor<1024xi32>
+    %qptr = tt.addptr %qbase, %offset : tensor<1024x!tt.ptr<i8>>, tensor<1024xi32>
+    %q_35 = tt.load %xptr : tensor<1024x!tt.ptr<f32>>
+    %rne_bias = arith.constant dense<1.2582912e+07> : tensor<1024xf32>
+    %shifted_q = arith.addf %q_35, %rne_bias : tensor<1024xf32>
+    %q_52 = arith.subf %shifted_q, %rne_bias : tensor<1024xf32>
+    %q_53 = arith.fptosi %q_52 : tensor<1024xf32> to tensor<1024xi8>
+    tt.store %qptr, %q_53 : tensor<1024x!tt.ptr<i8>>
+    tt.return
+  }
+}

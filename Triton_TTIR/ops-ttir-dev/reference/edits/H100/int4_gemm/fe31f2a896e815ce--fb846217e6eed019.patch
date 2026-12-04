@@ -1,0 +1,120 @@
+--- baseline/fe31f2a896e815ceea1742f40150f4df3ae68148149827475c624ae50ca2cf84.ttir
++++ optimized/fb846217e6eed0190493c913e9d1b6b68abf7ff34b31a6cbda3b2db163c1a9ce.ttir
+@@ -34,9 +34,9 @@
+     %c32_i32 = arith.constant 32 : i32 loc(#loc3)
+     %pid = tt.get_program_id x : i32 loc(#loc114)
+     %grid_n_7 = arith.addi %N, %grid_n : i32 loc(#loc201)
+-    %grid_n_8 = arith.divsi %grid_n_7, %c64_i32 : i32 loc(#loc202)
+-    %pid_m = arith.divsi %pid, %grid_n_8 : i32 loc(#loc115)
+-    %pid_n = arith.remsi %pid, %grid_n_8 : i32 loc(#loc116)
++    %grid_n_8 = arith.divui %grid_n_7, %c64_i32 : i32 loc(#loc202)
++    %pid_m = arith.divui %pid, %grid_n_8 : i32 loc(#loc115)
++    %pid_n = arith.remui %pid, %grid_n_8 : i32 loc(#loc116)
+     %offs_m = arith.muli %pid_m, %c32_i32 : i32 loc(#loc117)
+     %offs_m_9 = tt.make_range {end = 32 : i32, start = 0 : i32} : tensor<32xi32> loc(#loc118)
+     %offs_m_10 = tt.splat %offs_m : i32 -> tensor<32xi32> loc(#loc119)
+@@ -54,7 +54,7 @@
+       %a_34 = arith.cmpi slt, %a, %a_33 : tensor<32x1xi32> loc(#loc127)
+       %a_35 = tt.expand_dims %offs_k_32 {axis = 0 : i32} : tensor<128xi32> -> tensor<1x128xi32> loc(#loc128)
+       %a_36 = tt.splat %K : i32 -> tensor<1x128xi32> loc(#loc129)
+-      %a_37 = arith.cmpi slt, %a_35, %a_36 : tensor<1x128xi32> loc(#loc129)
++      %a_37 = arith.constant dense<true> : tensor<1x128xi1> loc(#loc129)
+       %a_38 = tt.broadcast %a_34 : tensor<32x1xi1> -> tensor<32x128xi1> loc(#loc130)
+       %a_39 = tt.broadcast %a_37 : tensor<1x128xi1> -> tensor<32x128xi1> loc(#loc130)
+       %a_40 = arith.andi %a_38, %a_39 : tensor<32x128xi1> loc(#loc130)
+@@ -66,7 +66,7 @@
+       %a_46 = tt.broadcast %a_35 : tensor<1x128xi32> -> tensor<32x128xi32> loc(#loc133)
+       %a_47 = tt.addptr %a_45, %a_46 : tensor<32x128x!tt.ptr<f16>>, tensor<32x128xi32> loc(#loc133)
+       %a_48 = tt.load %a_47, %a_40, %cst_2 : tensor<32x128x!tt.ptr<f16>> loc(#loc134)
+-      %byte_idx = arith.divsi %k0, %c2_i32 : i32 loc(#loc135)
++      %byte_idx = arith.divui %k0, %c2_i32 : i32 loc(#loc135)
+       %byte_idx_49 = tt.splat %byte_idx : i32 -> tensor<64xi32> loc(#loc136)
+       %byte_idx_50 = arith.addi %byte_idx_49, %offs_n_12 : tensor<64xi32> loc(#loc136)
+       %packed = tt.expand_dims %offs_n_14 {axis = 0 : i32} : tensor<64xi32> -> tensor<1x64xi32> loc(#loc137)
+@@ -74,7 +74,7 @@
+       %packed_52 = arith.cmpi slt, %packed, %packed_51 : tensor<1x64xi32> loc(#loc138)
+       %packed_53 = tt.expand_dims %byte_idx_50 {axis = 1 : i32} : tensor<64xi32> -> tensor<64x1xi32> loc(#loc139)
+       %packed_54 = tt.splat %K2 : i32 -> tensor<64x1xi32> loc(#loc140)
+-      %packed_55 = arith.cmpi slt, %packed_53, %packed_54 : tensor<64x1xi32> loc(#loc140)
++      %packed_55 = arith.constant dense<true> : tensor<64x1xi1> loc(#loc140)
+       %packed_56 = tt.broadcast %packed_52 : tensor<1x64xi1> -> tensor<64x64xi1> loc(#loc141)
+       %packed_57 = tt.broadcast %packed_55 : tensor<64x1xi1> -> tensor<64x64xi1> loc(#loc141)
+       %packed_58 = arith.andi %packed_56, %packed_57 : tensor<64x64xi1> loc(#loc141)
+@@ -88,57 +88,34 @@
+       %packed_66 = tt.load %packed_65, %packed_58, %cst_1 : tensor<64x64x!tt.ptr<i8>> loc(#loc145)
+       %k_low = arith.muli %byte_idx_50, %cst_6 : tensor<64xi32> loc(#loc146)
+       %k_high = arith.addi %k_low, %cst_5 : tensor<64xi32> loc(#loc147)
+-      %group_low = tt.expand_dims %k_low {axis = 1 : i32} : tensor<64xi32> -> tensor<64x1xi32> loc(#loc148)
+-      %group_low_67 = tt.splat %qGroupSize : i32 -> tensor<64x1xi32> loc(#loc149)
+-      %group_low_68 = arith.divsi %group_low, %group_low_67 : tensor<64x1xi32> loc(#loc149)
+-      %scale_low = tt.splat %K : i32 -> tensor<64x1xi32> loc(#loc150)
+-      %scale_low_69 = arith.cmpi slt, %group_low, %scale_low : tensor<64x1xi32> loc(#loc150)
+-      %scale_low_70 = tt.broadcast %scale_low_69 : tensor<64x1xi1> -> tensor<64x64xi1> loc(#loc151)
+-      %scale_low_71 = arith.andi %packed_56, %scale_low_70 : tensor<64x64xi1> loc(#loc151)
+-      %scale_low_72 = tt.splat %stride_sg : i32 -> tensor<64x1xi32> loc(#loc152)
+-      %scale_low_73 = arith.muli %group_low_68, %scale_low_72 : tensor<64x1xi32> loc(#loc152)
+-      %scale_low_74 = tt.splat %qScale_ptr : !tt.ptr<f16> -> tensor<64x1x!tt.ptr<f16>> loc(#loc153)
+-      %scale_low_75 = tt.addptr %scale_low_74, %scale_low_73 : tensor<64x1x!tt.ptr<f16>>, tensor<64x1xi32> loc(#loc153)
+-      %scale_low_76 = tt.broadcast %scale_low_75 : tensor<64x1x!tt.ptr<f16>> -> tensor<64x64x!tt.ptr<f16>> loc(#loc154)
+-      %scale_low_77 = tt.broadcast %packed : tensor<1x64xi32> -> tensor<64x64xi32> loc(#loc154)
+-      %scale_low_78 = tt.addptr %scale_low_76, %scale_low_77 : tensor<64x64x!tt.ptr<f16>>, tensor<64x64xi32> loc(#loc154)
+-      %scale_low_79 = tt.load %scale_low_78, %scale_low_71, %cst_0 : tensor<64x64x!tt.ptr<f16>> loc(#loc155)
+-      %scale_low_80 = arith.extf %scale_low_79 : tensor<64x64xf16> to tensor<64x64xf32> loc(#loc156)
+-      %zero_low = tt.splat %stride_zg : i32 -> tensor<64x1xi32> loc(#loc157)
+-      %zero_low_81 = arith.muli %group_low_68, %zero_low : tensor<64x1xi32> loc(#loc157)
+-      %zero_low_82 = tt.splat %qZeros_ptr : !tt.ptr<f16> -> tensor<64x1x!tt.ptr<f16>> loc(#loc158)
+-      %zero_low_83 = tt.addptr %zero_low_82, %zero_low_81 : tensor<64x1x!tt.ptr<f16>>, tensor<64x1xi32> loc(#loc158)
+-      %zero_low_84 = tt.broadcast %zero_low_83 : tensor<64x1x!tt.ptr<f16>> -> tensor<64x64x!tt.ptr<f16>> loc(#loc159)
+-      %zero_low_85 = tt.addptr %zero_low_84, %scale_low_77 : tensor<64x64x!tt.ptr<f16>>, tensor<64x64xi32> loc(#loc159)
+-      %zero_low_86 = tt.load %zero_low_85, %scale_low_71, %cst : tensor<64x64x!tt.ptr<f16>> loc(#loc160)
+-      %zero_low_87 = arith.extf %zero_low_86 : tensor<64x64xf16> to tensor<64x64xf32> loc(#loc161)
++      %r3_shift7 = arith.constant 7 : i32
++      %r2_group = arith.shrui %k0, %r3_shift7 : i32
++      %r2_sidx = arith.muli %r2_group, %stride_sg : i32
++      %r2_zidx = arith.muli %r2_group, %stride_zg : i32
++      %r2_sp = tt.addptr %qScale_ptr, %r2_sidx : !tt.ptr<f16>, i32
++      %r2_zp = tt.addptr %qZeros_ptr, %r2_zidx : !tt.ptr<f16>, i32
++      %r2_spv = tt.splat %r2_sp : !tt.ptr<f16> -> tensor<1x64x!tt.ptr<f16>>
++      %r2_zpv = tt.splat %r2_zp : !tt.ptr<f16> -> tensor<1x64x!tt.ptr<f16>>
++      %r2_saddr = tt.addptr %r2_spv, %packed : tensor<1x64x!tt.ptr<f16>>, tensor<1x64xi32>
++      %r2_zaddr = tt.addptr %r2_zpv, %packed : tensor<1x64x!tt.ptr<f16>>, tensor<1x64xi32>
++      %r2_one = arith.constant dense<1.0> : tensor<1x64xf16>
++      %r2_zero = arith.constant dense<0.0> : tensor<1x64xf16>
++      %r2_sload = tt.load %r2_saddr, %packed_52, %r2_one : tensor<1x64x!tt.ptr<f16>>
++      %r2_zload = tt.load %r2_zaddr, %packed_52, %r2_zero : tensor<1x64x!tt.ptr<f16>>
++      %r2_sf = arith.extf %r2_sload : tensor<1x64xf16> to tensor<1x64xf32>
++      %r2_zf = arith.extf %r2_zload : tensor<1x64xf16> to tensor<1x64xf32>
++      %scale_low_80 = tt.broadcast %r2_sf : tensor<1x64xf32> -> tensor<64x64xf32>
++      %zero_low_87 = tt.broadcast %r2_zf : tensor<1x64xf32> -> tensor<64x64xf32>
+       %low = arith.andi %packed_66, %cst_4 : tensor<64x64xi8> loc(#loc162)
+       %low_88 = arith.uitofp %low : tensor<64x64xi8> to tensor<64x64xf32> loc(#loc163)
+       %low_89 = arith.subf %low_88, %zero_low_87 : tensor<64x64xf32> loc(#loc164)
+       %low_90 = arith.mulf %low_89, %scale_low_80 : tensor<64x64xf32> loc(#loc165)
+       %low_91 = arith.truncf %low_90 : tensor<64x64xf32> to tensor<64x64xf16> loc(#loc166)
+-      %group_high = tt.expand_dims %k_high {axis = 1 : i32} : tensor<64xi32> -> tensor<64x1xi32> loc(#loc167)
+-      %group_high_92 = arith.divsi %group_high, %group_low_67 : tensor<64x1xi32> loc(#loc168)
+-      %scale_high = arith.cmpi slt, %group_high, %scale_low : tensor<64x1xi32> loc(#loc169)
+-      %scale_high_93 = tt.broadcast %scale_high : tensor<64x1xi1> -> tensor<64x64xi1> loc(#loc170)
+-      %scale_high_94 = arith.andi %packed_56, %scale_high_93 : tensor<64x64xi1> loc(#loc170)
+-      %scale_high_95 = arith.muli %group_high_92, %scale_low_72 : tensor<64x1xi32> loc(#loc171)
+-      %scale_high_96 = tt.addptr %scale_low_74, %scale_high_95 : tensor<64x1x!tt.ptr<f16>>, tensor<64x1xi32> loc(#loc172)
+-      %scale_high_97 = tt.broadcast %scale_high_96 : tensor<64x1x!tt.ptr<f16>> -> tensor<64x64x!tt.ptr<f16>> loc(#loc173)
+-      %scale_high_98 = tt.addptr %scale_high_97, %scale_low_77 : tensor<64x64x!tt.ptr<f16>>, tensor<64x64xi32> loc(#loc173)
+-      %scale_high_99 = tt.load %scale_high_98, %scale_high_94, %cst_0 : tensor<64x64x!tt.ptr<f16>> loc(#loc174)
+-      %scale_high_100 = arith.extf %scale_high_99 : tensor<64x64xf16> to tensor<64x64xf32> loc(#loc175)
+-      %zero_high = arith.muli %group_high_92, %zero_low : tensor<64x1xi32> loc(#loc176)
+-      %zero_high_101 = tt.addptr %zero_low_82, %zero_high : tensor<64x1x!tt.ptr<f16>>, tensor<64x1xi32> loc(#loc177)
+-      %zero_high_102 = tt.broadcast %zero_high_101 : tensor<64x1x!tt.ptr<f16>> -> tensor<64x64x!tt.ptr<f16>> loc(#loc178)
+-      %zero_high_103 = tt.addptr %zero_high_102, %scale_low_77 : tensor<64x64x!tt.ptr<f16>>, tensor<64x64xi32> loc(#loc178)
+-      %zero_high_104 = tt.load %zero_high_103, %scale_high_94, %cst : tensor<64x64x!tt.ptr<f16>> loc(#loc179)
+-      %zero_high_105 = arith.extf %zero_high_104 : tensor<64x64xf16> to tensor<64x64xf32> loc(#loc180)
+       %high = arith.shrui %packed_66, %cst_3 : tensor<64x64xi8> loc(#loc181)
+       %high_106 = arith.andi %high, %cst_4 : tensor<64x64xi8> loc(#loc182)
+       %high_107 = arith.uitofp %high_106 : tensor<64x64xi8> to tensor<64x64xf32> loc(#loc183)
+-      %high_108 = arith.subf %high_107, %zero_high_105 : tensor<64x64xf32> loc(#loc184)
+-      %high_109 = arith.mulf %high_108, %scale_high_100 : tensor<64x64xf32> loc(#loc185)
++      %high_108 = arith.subf %high_107, %zero_low_87 : tensor<64x64xf32> loc(#loc184)
++      %high_109 = arith.mulf %high_108, %scale_low_80 : tensor<64x64xf32> loc(#loc185)
+       %high_110 = arith.truncf %high_109 : tensor<64x64xf32> to tensor<64x64xf16> loc(#loc186)
+       %w = tt.join %low_91, %high_110 : tensor<64x64xf16> -> tensor<64x64x2xf16> loc(#loc187)
+       %w_111 = tt.trans %w {order = array<i32: 0, 2, 1>} : tensor<64x64x2xf16> -> tensor<64x2x64xf16> loc(#loc188)

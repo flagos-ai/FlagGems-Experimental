@@ -1,0 +1,1 @@
+../layer_norm_backward_dx/tmp/scripts/h100_dx_checks.py

@@ -1,0 +1,17 @@
+## TTIR 配置与复现
+
+**[按 shape 查全部基线和优化 TTIR](ttir/README.md)**。51 个冻结 shape（30 个性能点、21 个边界点）映射到 29 个基线组。
+
+### 顶层代表样例
+
+FP16 连续张量 (M,N,K)=1x128x1，配置组 g_c6892bb035fa。报告覆盖多组形状。
+
+| 文件 | 冻结来源 | SHA256 |
+|---|---|---|
+| [original_triton.py](original_triton.py) | [tutorial.py](tmp/scripts/tutorial.py) | `38f4cc2b2d8f4149a6c84ddc905ae979d04700efd47f15eec53878c291d4725f` |
+| [baseline.ttir](baseline.ttir) | [ir/g_c6892bb035fa/baseline.ttir](tmp/ir/g_c6892bb035fa/baseline.ttir) | `74e192f9963176652717d2638dc6c7cb88650d71e9d68d9914c447b5fce2202f` |
+| [optimized.ttir](optimized.ttir) | [ir/g_c6892bb035fa/optimized.ttir](tmp/ir/g_c6892bb035fa/optimized.ttir) | `39e283bcb6116b3bf7319e2eafc5957db13f6c69f226ff5a0fd8c39e4824d839` |
+
+完整配置、阶段及选择依据见 [baseline.json](tmp/manifests/baseline.json)、[results/selection_round4.json](tmp/results/selection_round4.json)。
+精度、计时与复现命令见[实验说明](tmp/history/README.md)。在 H100 目录用 `./replay.sh <原命令及参数>` 执行其中的历史命令。
+单独导入冻结 Python 实现时，将本目录的 `tmp/scripts` 加入 `PYTHONPATH`，供 `frozen_extension` 导入使用。

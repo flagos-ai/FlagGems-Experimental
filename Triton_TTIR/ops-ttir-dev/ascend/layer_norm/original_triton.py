@@ -1,0 +1,1 @@
+../../H100/layer_norm/tmp/scripts/tutorial.py

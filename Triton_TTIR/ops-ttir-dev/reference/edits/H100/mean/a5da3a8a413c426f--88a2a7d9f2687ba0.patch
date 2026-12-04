@@ -1,0 +1,102 @@
+--- baseline/a5da3a8a413c426fd9da0a0c875da69169107a2f45c1afb239833ab2dd80aa7d.ttir
++++ optimized/88a2a7d9f2687ba00e51a55f0df41fd5997ad08b7c8832dc9814f48bd5886673.ttir
+@@ -3,43 +3,62 @@
+ #loc3 = loc("K")
+ module {
+   tt.func public @mean_dim_kernel_non_inner_vec(%output_ptr: !tt.ptr<f16> {tt.divisibility = 16 : i32} loc("output_ptr"), %input_ptr: !tt.ptr<f16> {tt.divisibility = 16 : i32} loc("input_ptr"), %K: i32 {tt.divisibility = 16 : i32} loc("K")) attributes {noinline = false} {
+-    %cst = arith.constant dense<0.000000e+00> : tensor<128x8xf32> loc(#loc)
+-    %cst_0 = arith.constant dense<0.000000e+00> : tensor<128x8xf16> loc(#loc)
+-    %c1024_i64 = arith.constant 1024 : i64 loc(#loc)
+-    %cst_1 = arith.constant dense<8> : tensor<128x1xi32> loc(#loc)
+-    %0 = tt.get_program_id x : i32 loc(#loc)
+-    %1 = arith.extsi %0 : i32 to i64 loc(#loc)
+-    %2 = tt.get_program_id y : i32 loc(#loc)
+-    %3 = arith.extsi %2 : i32 to i64 loc(#loc)
+-    %4 = arith.muli %3, %c1024_i64 : i64 loc(#loc)
+-    %5 = tt.make_range {end = 128 : i32, start = 0 : i32} : tensor<128xi32> loc(#loc)
+-    %6 = tt.expand_dims %5 {axis = 1 : i32} : tensor<128xi32> -> tensor<128x1xi32> loc(#loc)
+-    %7 = arith.muli %6, %cst_1 : tensor<128x1xi32> loc(#loc)
+-    %8 = arith.extsi %7 : tensor<128x1xi32> to tensor<128x1xi64> loc(#loc)
+-    %9 = tt.splat %4 : i64 -> tensor<128x1xi64> loc(#loc)
+-    %10 = arith.addi %9, %8 : tensor<128x1xi64> loc(#loc)
+-    %11 = tt.make_range {end = 8 : i32, start = 0 : i32} : tensor<8xi32> loc(#loc)
+-    %12 = tt.expand_dims %11 {axis = 0 : i32} : tensor<8xi32> -> tensor<1x8xi32> loc(#loc)
+-    %13 = arith.extsi %12 : tensor<1x8xi32> to tensor<1x8xi64> loc(#loc)
+-    %14 = tt.broadcast %10 : tensor<128x1xi64> -> tensor<128x8xi64> loc(#loc)
+-    %15 = tt.broadcast %13 : tensor<1x8xi64> -> tensor<128x8xi64> loc(#loc)
+-    %16 = arith.addi %14, %15 : tensor<128x8xi64> loc(#loc)
+-    %17 = arith.extsi %K : i32 to i64 loc(#loc)
+-    %18 = tt.splat %17 : i64 -> tensor<128x8xi64> loc(#loc)
+-    %19 = arith.cmpi slt, %16, %18 : tensor<128x8xi64> loc(#loc)
+-    %20 = arith.muli %1, %17 : i64 loc(#loc)
+-    %21 = tt.splat %20 : i64 -> tensor<128x8xi64> loc(#loc)
+-    %22 = arith.addi %21, %16 : tensor<128x8xi64> loc(#loc)
+-    %23 = tt.splat %input_ptr : !tt.ptr<f16> -> tensor<128x8x!tt.ptr<f16>> loc(#loc)
+-    %24 = tt.addptr %23, %22 : tensor<128x8x!tt.ptr<f16>>, tensor<128x8xi64> loc(#loc)
+-    %25 = tt.load %24, %19, %cst_0 : tensor<128x8x!tt.ptr<f16>> loc(#loc)
+-    %26 = arith.extf %25 : tensor<128x8xf16> to tensor<128x8xf32> loc(#loc)
+-    %27 = arith.addf %26, %cst : tensor<128x8xf32> loc(#loc)
+-    %28 = tt.splat %output_ptr : !tt.ptr<f16> -> tensor<128x8x!tt.ptr<f16>> loc(#loc)
+-    %29 = tt.addptr %28, %22 : tensor<128x8x!tt.ptr<f16>>, tensor<128x8xi64> loc(#loc)
+-    %30 = arith.truncf %27 : tensor<128x8xf32> to tensor<128x8xf16> loc(#loc)
+-    tt.store %29, %30, %19 : tensor<128x8x!tt.ptr<f16>> loc(#loc)
+-    tt.return loc(#loc)
++    %N = arith.constant 1 : i32
++    %zero = arith.constant 0 : i32
++    %step = arith.constant 1 : i32
++    %width = arith.constant 1024 : i32
++    %pm = tt.get_program_id x : i32
++    %pk = tt.get_program_id y : i32
++    %kb = arith.muli %pk, %width : i32
++    %mn = arith.muli %pm, %N : i32
++    %base = arith.muli %mn, %K : i32
++    %kr = tt.make_range {end = 1024 : i32, start = 0 : i32} : tensor<1024xi32>
++    %kbs = tt.splat %kb : i32 -> tensor<1024xi32>
++    %ko = arith.addi %kr, %kbs : tensor<1024xi32>
++    %ks = tt.splat %K : i32 -> tensor<1024xi32>
++    %km = arith.cmpi slt, %ko, %ks : tensor<1024xi32>
++    %nr = tt.make_range {end = 1 : i32, start = 0 : i32} : tensor<1xi32>
++    %ne = tt.expand_dims %nr {axis = 1 : i32} : tensor<1xi32> -> tensor<1x1xi32>
++    %ke = tt.expand_dims %ko {axis = 0 : i32} : tensor<1024xi32> -> tensor<1x1024xi32>
++    %kt = tt.broadcast %ke : tensor<1x1024xi32> -> tensor<1x1024xi32>
++    %ns = tt.splat %N : i32 -> tensor<1x1024xi32>
++    %stride = tt.splat %K : i32 -> tensor<1x1024xi32>
++    %bs = tt.splat %base : i32 -> tensor<1x1024xi32>
++    %zero_f = arith.constant dense<0.0> : tensor<1x1024xf32>
++    %zero_h = arith.constant dense<0.0> : tensor<1x1024xf16>
++    %ip = tt.splat %input_ptr : !tt.ptr<f16> -> tensor<1x1024x!tt.ptr<f16>>
++    %acc = scf.for %n = %zero to %N step %step iter_args(%sum = %zero_f) -> (tensor<1x1024xf32>) : i32 {
++      %nscalar = tt.splat %n : i32 -> tensor<1x1xi32>
++      %ni = arith.addi %nscalar, %ne : tensor<1x1xi32>
++      %nt = tt.broadcast %ni : tensor<1x1xi32> -> tensor<1x1024xi32>
++      %nm = arith.cmpi slt, %nt, %ns : tensor<1x1024xi32>
++      %kmt = arith.cmpi slt, %kt, %stride : tensor<1x1024xi32>
++      %mask = arith.andi %nm, %kmt : tensor<1x1024xi1>
++      %no = arith.muli %nt, %stride : tensor<1x1024xi32>
++      %off0 = arith.addi %no, %kt : tensor<1x1024xi32>
++      %off = arith.addi %off0, %bs : tensor<1x1024xi32>
++      %ptr = tt.addptr %ip, %off : tensor<1x1024x!tt.ptr<f16>>, tensor<1x1024xi32>
++      %v = tt.load %ptr, %mask, %zero_h : tensor<1x1024x!tt.ptr<f16>>
++      %vf = arith.extf %v : tensor<1x1024xf16> to tensor<1x1024xf32>
++      %add = arith.addf %sum, %vf : tensor<1x1024xf32>
++      scf.yield %add : tensor<1x1024xf32>
++    }
++    %reduced = "tt.reduce"(%acc) ({
++    ^bb0(%a: f32, %b: f32):
++      %c = arith.addf %a, %b : f32
++      tt.reduce.return %c : f32
++    }) {axis = 0 : i32} : (tensor<1x1024xf32>) -> tensor<1024xf32>
++    %nf = arith.sitofp %N : i32 to f32
++    %nfs = tt.splat %nf : f32 -> tensor<1024xf32>
++    %avg = arith.divf %reduced, %nfs : tensor<1024xf32>
++    %avg_h = arith.truncf %avg : tensor<1024xf32> to tensor<1024xf16>
++    %ob = arith.muli %pm, %K : i32
++    %obs = tt.splat %ob : i32 -> tensor<1024xi32>
++    %oo = arith.addi %obs, %ko : tensor<1024xi32>
++    %op = tt.splat %output_ptr : !tt.ptr<f16> -> tensor<1024x!tt.ptr<f16>>
++    %optr = tt.addptr %op, %oo : tensor<1024x!tt.ptr<f16>>, tensor<1024xi32>
++    tt.store %optr, %avg_h, %km : tensor<1024x!tt.ptr<f16>>
++    tt.return
+   } loc(#loc)
+ } loc(#loc)
+ #loc = loc(unknown)

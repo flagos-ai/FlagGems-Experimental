@@ -1,0 +1,110 @@
+{
+  "op": "layer_norm_backward_dx",
+  "index": 10,
+  "shape": [
+    4096,
+    6144
+  ],
+  "device": "11",
+  "status": "MEASURED",
+  "seed": 133,
+  "stages": [
+    {
+      "grid": [
+        4096,
+        1,
+        1
+      ],
+      "abi": [
+        "*fp16",
+        "*fp16",
+        "*fp16",
+        "*fp16",
+        "*fp32",
+        "*fp32",
+        "i32",
+        "i32"
+      ],
+      "options": {},
+      "original": {
+        "file": "ir/layer_norm_backward_dx/e81fb01bce331c85ad04/baseline.ttir",
+        "ttir": "88606df1c4891d37d10a32d7e4c20dc8812ee1ab4387c50e3447b7ae4f728a90",
+        "npubin": "10eb3014b7dcfc74728ff54946a65084f7bd373aad5b36e1d59741d71b08b656"
+      },
+      "parent": {
+        "file": "h100_port/ir/layer_norm_backward_dx/900e7aa7a0dbee8d1d03/candidate.ttir",
+        "ttir": "900e7aa7a0dbee8d1d03193b15fb38b763d63abeeb6c4a4bc1a00b60e0a9f518",
+        "npubin": "2a170842aa78374a7ac5e77ba2e21a404ffed3bf4d32fe91c20aeeedc789ee45"
+      },
+      "candidate": {
+        "file": "round3/ir/dx_exact/layer_norm_backward_dx/c563e713f893ff2c43d8/candidate.ttir",
+        "ttir": "c563e713f893ff2c43d83b2926b5a9ad45c671cfc7a031049b8bdf0631d138ad",
+        "npubin": "cfb449875d8f65e1f551e1222f5a888461c0c923cb435ca0b4f27758268c6889"
+      }
+    }
+  ],
+  "accuracy": {
+    "original": {
+      "max_checked_abs_error": 0.007600647395836546,
+      "guards": true
+    },
+    "parent": {
+      "max_checked_abs_error": 0.007600647395836546,
+      "guards": true
+    },
+    "candidate": {
+      "max_checked_abs_error": 0.007600647395836546,
+      "guards": true
+    }
+  },
+  "rounds": 3,
+  "rep_ms": 10,
+  "launches_per_graph": 16,
+  "raw": [
+    {
+      "order": [
+        "original",
+        "candidate",
+        "parent",
+        "control"
+      ],
+      "us": {
+        "original": 330.6743800640106,
+        "candidate": 331.2237560749054,
+        "parent": 329.5056223869324,
+        "control": 329.33875918388367
+      }
+    },
+    {
+      "order": [
+        "original",
+        "parent",
+        "control",
+        "candidate"
+      ],
+      "us": {
+        "original": 330.37251234054565,
+        "parent": 329.3037414550781,
+        "control": 329.41436767578125,
+        "candidate": 331.21562004089355
+      }
+    },
+    {
+      "order": [
+        "parent",
+        "control",
+        "candidate",
+        "original"
+      ],
+      "us": {
+        "parent": 328.6631107330322,
+        "control": 328.63250374794006,
+        "candidate": 330.6312561035156,
+        "original": 331.0075104236603
+      }
+    }
+  ],
+  "increment": 0.9942276919621744,
+  "aa": 1.0000931343818493,
+  "total": 0.998341374974413
+}
