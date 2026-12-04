@@ -1,0 +1,112 @@
+{
+  "index": 0,
+  "shape": [
+    1,
+    65536,
+    8
+  ],
+  "stage": 1,
+  "name": "partial_select",
+  "mode": "racecheck",
+  "ttir": "e89a1958d7c8880e679da78810a34a50a6697e47f4af6a1ba3931d97be13a42e",
+  "device": "14",
+  "command": [
+    "mssanitizer",
+    "-t",
+    "racecheck",
+    "--kernel-name=partial_select",
+    "--log-file=/root/ops-ttir-dev/ascend_ttir/topk_r5/checks/parent_sanitizer/00/merge/racecheck.report",
+    "/usr/local/python3.12.13/bin/python",
+    "/root/ops-ttir-dev/ascend_ttir/topk_r5/checks/tool_replay.py",
+    "/root/ops-ttir-dev/ascend_ttir/round4/results/tier_sign_v2/main/partial_topk",
+    "0",
+    "1",
+    "mixed_zero"
+  ],
+  "exit_code": 0,
+  "target_checked": true,
+  "clean": true,
+  "numerical_output": true,
+  "checks": [
+    {
+      "index": 0,
+      "shape": [
+        1,
+        65536,
+        8
+      ],
+      "distribution": "mixed_zero",
+      "stages": [
+        {
+          "file": "round4/ir/tier_sign_v2/partial_topk/c9bec0cab3098b9ae6f0/candidate.ttir",
+          "ttir": "c9bec0cab3098b9ae6f0abb4ae2aabd7a23d0393224d94762ed905ff5b97c988",
+          "npubin": "737f80c799a6ef8c0dcb8db8f5cc6f680da59af4668a5cbe023dc8a339afc766",
+          "abi": [
+            "*fp32",
+            "*i32",
+            "*fp32",
+            "*i32"
+          ],
+          "options": {},
+          "grid": [
+            1,
+            64,
+            1
+          ],
+          "name": "partial_select",
+          "runtime_indices": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "file": "round4/ir/tier_sign_v2/partial_topk/e89a1958d7c8880e679d/candidate.ttir",
+          "ttir": "e89a1958d7c8880e679da78810a34a50a6697e47f4af6a1ba3931d97be13a42e",
+          "npubin": "9991c4a903bbd331df56a33c3ad8abebf791191cd642ca00357ddfe11bd7fc8f",
+          "abi": [
+            "*fp32",
+            "*i32",
+            "*fp32",
+            "*i32"
+          ],
+          "options": {},
+          "grid": [
+            1,
+            1,
+            1
+          ],
+          "name": "partial_select",
+          "runtime_indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "compiled_npubin": "58849a61a0aa269032cc491ed91abc79351926978c8037d64a6157f460b3b587"
+        }
+      ],
+      "selected_stage": 1,
+      "device": "14",
+      "seed": 1719,
+      "input_bits_unchanged": true,
+      "errors": {
+        "local_bits": 0,
+        "final_bits": 0,
+        "local_value": 0,
+        "final_value": 0,
+        "local_ids": 0,
+        "final_ids": 0,
+        "sign_zero_bits": 0
+      },
+      "counts": {
+        "local": 512,
+        "final": 8
+      },
+      "guards": true,
+      "passed": true
+    }
+  ],
+  "passed": true
+}

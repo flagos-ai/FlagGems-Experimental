@@ -1,0 +1,190 @@
+{
+  "op": "norm_quant",
+  "index": 17,
+  "shape": [
+    128,
+    16384
+  ],
+  "mode": "main",
+  "seed": 7508,
+  "device": "8",
+  "stages": [
+    {
+      "grid": [
+        128,
+        1,
+        1
+      ],
+      "abi": [
+        "*fp16",
+        "*fp16",
+        "*fp16",
+        "*fp32",
+        "*i8",
+        "*fp32"
+      ],
+      "options": {},
+      "versions": {
+        "stream": {
+          "file": "ir/norm_quant/e69eca8cc8c279838e86/lane_default_v1.ttir",
+          "ttir": "0e9186bcb2cdc705197ee71312678ef5106a54e3332ce00e4f4cbc5ea1ee9566",
+          "npubin": "135f9779db24616ce0689ab514b872d5d54bfe31153d36485d3251546bcc228f",
+          "ub_bits": 0
+        },
+        "reciprocal": {
+          "file": "h100_port/ir/norm_quant/d9a388e7bc5a5d243ea0/candidate.ttir",
+          "ttir": "d9a388e7bc5a5d243ea0d589c05ab88fad25f34b99f7f63aaa8d0584b8403513",
+          "npubin": "c4617b4f319816fe224832ff1b1b348219caeaaceedef21e6f484f7e62675091"
+        },
+        "final": {
+          "file": "round3/ir/bounded_rne/norm_quant/b0ab60bcd24b5ae6cf22/candidate.ttir",
+          "ttir": "b0ab60bcd24b5ae6cf22a1dfa3f98eafd1acb623df672f65f48ad370f53f3d95",
+          "npubin": "994440a5ee06bee77856c6903f60c8fb80838a05211be406a86500dd8216f4ed"
+        }
+      }
+    }
+  ],
+  "correctness": {
+    "stream": {
+      "max_checked_abs_error": 1.0701714153737996e-08,
+      "guards": true,
+      "output_mismatches_vs_first": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reciprocal": {
+      "max_checked_abs_error": 1.0701714153737996e-08,
+      "guards": true,
+      "output_mismatches_vs_first": [
+        0,
+        0,
+        0
+      ]
+    },
+    "final": {
+      "max_checked_abs_error": 1.0701714153737996e-08,
+      "guards": true,
+      "output_mismatches_vs_first": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "steps": [
+    "stream",
+    "reciprocal",
+    "final"
+  ],
+  "launches_per_graph": 16,
+  "rounds": 7,
+  "rep_ms": 20,
+  "raw": [
+    {
+      "order": [
+        "control",
+        "reciprocal",
+        "stream",
+        "final"
+      ],
+      "us": {
+        "control": 1181.1012029647827,
+        "reciprocal": 1182.4030876159668,
+        "stream": 1181.3812255859375,
+        "final": 64.24105167388916
+      }
+    },
+    {
+      "order": [
+        "final",
+        "reciprocal",
+        "stream",
+        "control"
+      ],
+      "us": {
+        "final": 64.25460388785915,
+        "reciprocal": 1180.9381246566772,
+        "stream": 1181.2175512313843,
+        "control": 1181.0400485992432
+      }
+    },
+    {
+      "order": [
+        "final",
+        "reciprocal",
+        "control",
+        "stream"
+      ],
+      "us": {
+        "final": 64.31131613881965,
+        "reciprocal": 1179.8443794250488,
+        "control": 1181.1649799346924,
+        "stream": 1181.8894147872925
+      }
+    },
+    {
+      "order": [
+        "control",
+        "final",
+        "stream",
+        "reciprocal"
+      ],
+      "us": {
+        "control": 1180.5237531661987,
+        "final": 64.30012928812127,
+        "stream": 1181.2756061553955,
+        "reciprocal": 1179.9818277359009
+      }
+    },
+    {
+      "order": [
+        "reciprocal",
+        "stream",
+        "control",
+        "final"
+      ],
+      "us": {
+        "reciprocal": 1179.464340209961,
+        "stream": 1181.3137531280518,
+        "control": 1181.0880899429321,
+        "final": 64.4597379784835
+      }
+    },
+    {
+      "order": [
+        "stream",
+        "reciprocal",
+        "control",
+        "final"
+      ],
+      "us": {
+        "stream": 1180.9180974960327,
+        "reciprocal": 1179.274320602417,
+        "control": 1181.5999746322632,
+        "final": 64.20223963888068
+      }
+    },
+    {
+      "order": [
+        "final",
+        "reciprocal",
+        "stream",
+        "control"
+      ],
+      "us": {
+        "final": 64.2923681359542,
+        "reciprocal": 1179.67689037323,
+        "stream": 1180.761218070984,
+        "control": 1180.5393695831299
+      }
+    }
+  ],
+  "aa": 1.0001910638055207,
+  "adjacent": {
+    "reciprocal": 1.0010964392748125,
+    "final": 18.351157933890644
+  },
+  "first_to_final": 18.377627542812476
+}

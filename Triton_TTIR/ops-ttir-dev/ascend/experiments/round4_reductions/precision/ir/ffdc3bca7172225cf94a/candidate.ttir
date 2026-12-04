@@ -1,0 +1,60 @@
+module attributes {hacc.target = #hacc.target<"Ascend910_9382">} {
+  tt.func public @var_mean_rows(%X: !tt.ptr<f32>, %Var: !tt.ptr<f32>, %Mean: !tt.ptr<f32>, %M: i32, %N: i32, %C: i32) attributes {noinline = false} {
+    %pid = tt.get_program_id x : i32
+    %numrows = arith.constant 16 : i32
+    %r0 = arith.muli %pid, %numrows : i32
+    %ridx = tt.make_range {end = 16 : i32, start = 0 : i32} : tensor<16xi32>
+    %rbase = tt.splat %r0 : i32 -> tensor<16xi32>
+    %row = arith.addi %rbase, %ridx : tensor<16xi32>
+    %mvec = tt.splat %M : i32 -> tensor<16xi32>
+    %rmask = arith.cmpi slt, %row, %mvec : tensor<16xi32>
+    %stride = tt.splat %N : i32 -> tensor<16xi32>
+    %rofs = arith.muli %row, %stride : tensor<16xi32>
+    %col = tt.make_range {end = 16 : i32, start = 0 : i32} : tensor<16xi32>
+    %nvec = tt.splat %N : i32 -> tensor<16xi32>
+    %cmask = arith.cmpi slt, %col, %nvec : tensor<16xi32>
+    %rr = tt.expand_dims %rofs {axis=1 : i32} : tensor<16xi32> -> tensor<16x1xi32>
+    %cc = tt.expand_dims %col {axis=0 : i32} : tensor<16xi32> -> tensor<1x16xi32>
+    %rfull = tt.broadcast %rr : tensor<16x1xi32> -> tensor<16x16xi32>
+    %cfull = tt.broadcast %cc : tensor<1x16xi32> -> tensor<16x16xi32>
+    %ofs = arith.addi %rfull, %cfull : tensor<16x16xi32>
+    %mptr = tt.splat %X : !tt.ptr<f32> -> tensor<16x16x!tt.ptr<f32>>
+    %xptr = tt.addptr %mptr, %ofs : tensor<16x16x!tt.ptr<f32>>, tensor<16x16xi32>
+    %rm = tt.expand_dims %rmask {axis=1 : i32} : tensor<16xi1> -> tensor<16x1xi1>
+    %cm = tt.expand_dims %cmask {axis=0 : i32} : tensor<16xi1> -> tensor<1x16xi1>
+    %rmfull = tt.broadcast %rm : tensor<16x1xi1> -> tensor<16x16xi1>
+    %cmfull = tt.broadcast %cm : tensor<1x16xi1> -> tensor<16x16xi1>
+    %valid = arith.andi %rmfull, %cmfull : tensor<16x16xi1>
+    %zero = arith.constant dense<0.0> : tensor<16x16xf32>
+    %x = tt.load %xptr, %valid, %zero : tensor<16x16x!tt.ptr<f32>>
+    %sum = "tt.reduce"(%x) <{axis = 1 : i32}> ({
+    ^bb0(%a: f32, %b: f32):
+      %ab = arith.addf %a, %b : f32
+      tt.reduce.return %ab : f32
+    }) : (tensor<16x16xf32>) -> tensor<16xf32>
+    %fn = arith.sitofp %N : i32 to f32
+    %dn = tt.splat %fn : f32 -> tensor<16xf32>
+    %mu = arith.divf %sum, %dn : tensor<16xf32>
+    %mu2 = tt.expand_dims %mu {axis=1 : i32} : tensor<16xf32> -> tensor<16x1xf32>
+    %muvec = tt.broadcast %mu2 : tensor<16x1xf32> -> tensor<16x16xf32>
+    %diff = arith.subf %x, %muvec : tensor<16x16xf32>
+    %d = arith.select %valid, %diff, %zero : tensor<16x16xi1>, tensor<16x16xf32>
+    %d2 = arith.mulf %d, %d : tensor<16x16xf32>
+    %ss = "tt.reduce"(%d2) <{axis = 1 : i32}> ({
+    ^bb0(%a: f32, %b: f32):
+      %ab = arith.addf %a, %b : f32
+      tt.reduce.return %ab : f32
+    }) : (tensor<16x16xf32>) -> tensor<16xf32>
+    %divi = arith.subi %N, %C : i32
+    %divf = arith.sitofp %divi : i32 to f32
+    %dd = tt.splat %divf : f32 -> tensor<16xf32>
+    %var = arith.divf %ss, %dd : tensor<16xf32>
+    %mup = tt.splat %Mean : !tt.ptr<f32> -> tensor<16x!tt.ptr<f32>>
+    %varp = tt.splat %Var : !tt.ptr<f32> -> tensor<16x!tt.ptr<f32>>
+    %meanout = tt.addptr %mup, %row : tensor<16x!tt.ptr<f32>>, tensor<16xi32>
+    %varout = tt.addptr %varp, %row : tensor<16x!tt.ptr<f32>>, tensor<16xi32>
+    tt.store %meanout, %mu, %rmask : tensor<16x!tt.ptr<f32>>
+    tt.store %varout, %var, %rmask : tensor<16x!tt.ptr<f32>>
+    tt.return
+  }
+}

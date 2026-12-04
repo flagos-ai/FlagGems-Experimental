@@ -1,0 +1,60 @@
+module attributes {hacc.target = #hacc.target<"Ascend910_9382">} {
+  tt.func public @var_mean_chan(%X: !tt.ptr<f32>, %Var: !tt.ptr<f32>, %Mean: !tt.ptr<f32>, %M: i32, %N: i32, %C: i32) attributes {noinline = false} {
+    %p = tt.get_program_id x : i32
+    %ci = arith.constant 0 : i32
+    %tile = arith.constant 2048 : i32
+    %zero = arith.constant 0.0 : f32
+    %zeros = arith.constant dense<0.0> : tensor<2048xf32>
+    %lane = tt.make_range {end = 2048 : i32, start = 0 : i32} : tensor<2048xi32>
+    %row = arith.muli %p, %N : i32
+    %base = tt.addptr %X, %row : !tt.ptr<f32>, i32
+    %ptr = tt.splat %base : !tt.ptr<f32> -> tensor<2048x!tt.ptr<f32>>
+    %nvec = tt.splat %N : i32 -> tensor<2048xi32>
+    %mom:2 = scf.for %off = %ci to %N step %tile iter_args(%ma = %zero, %va = %zero) -> (f32, f32) : i32 {
+      %begin = tt.splat %off : i32 -> tensor<2048xi32>
+      %cols = arith.addi %begin, %lane : tensor<2048xi32>
+      %valid = arith.cmpi slt, %cols, %nvec : tensor<2048xi32>
+      %xptr = tt.addptr %ptr, %cols : tensor<2048x!tt.ptr<f32>>, tensor<2048xi32>
+      %x = tt.load %xptr, %valid, %zeros : tensor<2048x!tt.ptr<f32>>
+      %rem = arith.subi %N, %off : i32
+      %cnt = arith.minsi %rem, %tile : i32
+      %fb = arith.sitofp %cnt : i32 to f32
+    %sum = "tt.reduce"(%x) <{axis = 0 : i32}> ({
+    ^bb0(%a: f32, %b: f32):
+      %ab = arith.addf %a, %b : f32
+      tt.reduce.return %ab : f32
+    }) : (tensor<2048xf32>) -> f32
+      %mb = arith.divf %sum, %fb : f32
+      %meanvec = tt.splat %mb : f32 -> tensor<2048xf32>
+      %unmasked = arith.subf %x, %meanvec : tensor<2048xf32>
+      %d = arith.select %valid, %unmasked, %zeros : tensor<2048xi1>, tensor<2048xf32>
+      %d2 = arith.mulf %d, %d : tensor<2048xf32>
+    %vb = "tt.reduce"(%d2) <{axis = 0 : i32}> ({
+    ^bb0(%a: f32, %b: f32):
+      %ab = arith.addf %a, %b : f32
+      tt.reduce.return %ab : f32
+    }) : (tensor<2048xf32>) -> f32
+      %count = arith.addi %off, %cnt : i32
+      %total = arith.sitofp %count : i32 to f32
+      %fa = arith.sitofp %off : i32 to f32
+      %ratio = arith.divf %fb, %total : f32
+      %delta = arith.subf %mb, %ma : f32
+      %update = arith.mulf %delta, %ratio : f32
+      %mc = arith.addf %ma, %update : f32
+      %cross0 = arith.mulf %fa, %ratio : f32
+      %sq = arith.mulf %delta, %delta : f32
+      %cross = arith.mulf %sq, %cross0 : f32
+      %sumv = arith.addf %va, %vb : f32
+      %vc = arith.addf %sumv, %cross : f32
+      scf.yield %mc, %vc : f32,f32
+    }
+    %denom = arith.subi %N, %C : i32
+    %df = arith.sitofp %denom : i32 to f32
+    %v = arith.divf %mom#1, %df : f32
+    %mp = tt.addptr %Mean, %p : !tt.ptr<f32>, i32
+    %vp = tt.addptr %Var, %p : !tt.ptr<f32>, i32
+    tt.store %mp, %mom#0 : !tt.ptr<f32>
+    tt.store %vp, %v : !tt.ptr<f32>
+    tt.return
+  }
+}

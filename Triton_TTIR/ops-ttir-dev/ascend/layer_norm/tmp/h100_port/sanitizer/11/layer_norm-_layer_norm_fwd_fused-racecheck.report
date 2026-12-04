@@ -1,0 +1,14 @@
+[mssanitizer] Start racecheck sanitizer on kernel _layer_norm_fwd_fused
+====== ERROR: Potential WAW hazard detected at UB in _layer_norm_fwd_fused:
+======    PIPE_S Write at WAW()+0x4000 in block 0 (aiv) on device 0 at pc current 0x8e5c (serialNo:110)
+======    #0 /root/ops-ttir-dev/layer_norm/tmp/scripts/tutorial.py:43:25
+======    PIPE_V Write at WAW()+0x3020 in block 0 (aiv) on device 0 at pc current 0xd2a0 (serialNo:180)
+======    #0 /root/ops-ttir-dev/layer_norm/tmp/scripts/tutorial.py:48:20
+
+====== ERROR: Potential WAR hazard detected at UB in _layer_norm_fwd_fused:
+======    PIPE_MTE3 Read at WAR()+0x4000 in block 0 (aiv) on device 0 at pc current 0x8f1c (serialNo:113)
+======    #0 /root/ops-ttir-dev/layer_norm/tmp/scripts/tutorial.py:43:25
+======    PIPE_V Write at WAR()+0x3020 in block 0 (aiv) on device 0 at pc current 0xd2a0 (serialNo:180)
+======    #0 /root/ops-ttir-dev/layer_norm/tmp/scripts/tutorial.py:48:20
+
+[mssanitizer] Sanitizer finished on kernel _layer_norm_fwd_fused. See all detected errors above.

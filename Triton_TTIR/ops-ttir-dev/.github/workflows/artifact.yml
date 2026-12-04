@@ -1,0 +1,12 @@
+name: Paper artifact
+on: [push, pull_request]
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests
+      - run: python reproduce.py --archive-only --output-dir "$RUNNER_TEMP/ttir-artifact"

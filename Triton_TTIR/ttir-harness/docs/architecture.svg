@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="934" viewBox="0 0 1100 934" role="img" aria-labelledby="title description">
+  <title id="title">TTIR Harness — on-device optimization of Triton IR</title>
+  <desc id="description">One run fixes a kernel and an input shape. Initialization records the source timing and verifies the frozen TTIR file against the source. In each round, a proposer submits an edit against the current parent. Device workers check correctness and compare the candidate to the parent and the baseline in two independent timing blocks. The A/A control compares the baseline with itself to estimate noise. With the default policy, the median parent-to-candidate time ratio must reach 1 + max(2%, twice the noise), at least 75% of pairs must favor the candidate, noise must be at most 5%, and the candidate must beat the file baseline. A passing edit becomes the next parent. On a stall or two consecutive misses the proposer gains access to knowledge. Finish rechecks the selected lineage, can fall back, and publishes the result. Verify and replay can be run separately.</desc>
+  <style>
+    text { font-family: 'DejaVu Sans', Arial, sans-serif; fill: #182e36; }
+    .title { font-size: 48px; font-weight: bold; letter-spacing: -1.8px; }
+    .subtitle { font-size: 20px; fill: #42575f; }
+    .letter { font-size: 21px; font-weight: bold; fill: #ffffff; }
+    .section { font-size: 25px; font-weight: bold; letter-spacing: -.7px; }
+    .head { font-size: 19px; font-weight: bold; letter-spacing: -.3px; }
+    .body { font-size: 16px; fill: #354c55; }
+    .mono, .file, .command { font-family: 'DejaVu Sans Mono', Consolas, monospace; }
+    .file { font-size: 16px; }
+    .command { font-size: 16px; fill: #36535c; }
+    .accent { fill: #086668; }
+    .light { fill: #ffffff; }
+    .soft { fill: #d6eeeb; }
+    .conditional { fill: #784515; }
+    .rule { fill: none; stroke: #cbd5d5; stroke-width: 1.4; }
+    .flow { fill: none; stroke: #41646a; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+    .icon { fill: none; stroke: #175b64; stroke-width: 2.15; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 9 10" refX="8" refY="5" markerWidth="8" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L8 5 L1 9" fill="none" stroke="#41646a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="lightArrow" viewBox="0 0 9 10" refX="8" refY="5" markerWidth="8" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L8 5 L1 9" fill="none" stroke="#b9e8dd" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <g id="document" class="icon"><path d="M4 1h15l8 8v25H4z M19 1v9h8"/><path d="M9 18h13 M9 23h9"/></g>
+    <g id="chip" class="icon"><rect x="6" y="6" width="23" height="23" rx="3"/><path d="M11 2v4m7-4v4m7-4v4M11 29v4m7-4v4m7-4v4M2 11h4m-4 7h4m-4 7h4m23-14h4m-4 7h4m-4 7h4"/><rect x="12" y="12" width="11" height="11" rx="1"/></g>
+    <g id="checkedFile" class="icon"><path d="M4 1h15l8 8v9M4 1v33h12M19 1v9h8M9 17h7"/><circle cx="24" cy="27" r="8"/><path d="m20.5 27 2.4 2.4 4.5-5.6"/></g>
+    <g id="fileSmall" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 1h9l6 6v14H2zM11 1v6h6M6 12h7M6 16h5"/></g>
+  </defs>
+  <rect width="1100" height="934" fill="#ffffff"/>
+  <g id="heading">
+    <text class="title" x="46" y="66">TTIR Harness</text>
+    <text class="subtitle" x="48" y="101">On-device optimization of Triton IR for one kernel and one input shape</text>
+  </g>
+  <g id="baseline">
+    <path class="rule" d="M48 125H1052"/>
+    <rect x="48" y="145" width="28" height="28" rx="5" fill="#325561"/><text class="letter" x="62" y="166" text-anchor="middle">a</text>
+    <text class="section" x="89" y="167">Freeze the baseline</text>
+    <text class="command" x="1051" y="166" text-anchor="end">init</text>
+    <use href="#document" x="52" y="202"/>
+    <text class="head" x="99" y="210">Triton source</text>
+    <text class="body" x="99" y="236">Kernel, case and fixed shape</text>
+    <path class="flow" d="M340 218h28" marker-end="url(#arrow)"/>
+    <use href="#chip" x="388" y="202"/>
+    <text class="head" x="437" y="210">Compile and measure</text>
+    <text class="body" x="437" y="236">Time the kernel and export IR.</text>
+    <path class="flow" d="M695 218h28" marker-end="url(#arrow)"/>
+    <use href="#checkedFile" x="746" y="201"/>
+    <text class="head mono" x="795" y="210">baseline.ttir</text>
+    <text class="body accent" x="954" y="210">· first parent</text>
+    <text class="body" x="795" y="235">Rebuild the file and match</text>
+    <text class="body" x="795" y="257">source binary and outputs.</text>
+  </g>
+  <g id="optimization-round">
+    <rect x="22" y="284" width="1056" height="391" rx="13" fill="#eff6f5"/>
+    <rect x="48" y="304" width="28" height="28" rx="5" fill="#076268"/><text class="letter" x="62" y="325" text-anchor="middle">b</text>
+    <text class="section" x="89" y="326">Evaluate a candidate</text>
+    <text class="command" x="1051" y="325" text-anchor="end">context → try</text>
+    <g id="proposer">
+      <text class="head" x="53" y="376">Proposer</text>
+      <text class="body" x="53" y="405">Agent or manual submission</text>
+      <text class="body" x="53" y="429">Include the parent hash.</text>
+      <use href="#fileSmall" x="54" y="444" color="#175b64"/>
+      <text class="file" x="83" y="461">candidate.ttir</text>
+      <use href="#fileSmall" x="54" y="473" color="#175b64"/>
+      <text class="file" x="83" y="490">method.json</text>
+    </g>
+    <path class="flow" d="M265 450h32" marker-end="url(#arrow)"/>
+    <g id="measurement">
+      <rect x="310" y="351" width="427" height="173" rx="9" fill="#0b5056"/>
+      <text class="head light" x="330" y="379">Device workers</text>
+      <text class="body soft" x="330" y="405">Check against independent reference outputs.</text>
+      <rect x="330" y="421" width="150" height="31" rx="4" fill="#e1f5ee"/>
+      <text class="head" x="405" y="443" text-anchor="middle" style="font-size:17px">Screen</text>
+      <path d="M491 436h44" fill="none" stroke="#b9e8dd" stroke-width="2.2" marker-end="url(#lightArrow)"/>
+      <rect x="547" y="421" width="168" height="31" rx="4" fill="#e1f5ee"/>
+      <text class="head" x="631" y="443" text-anchor="middle" style="font-size:17px">Confirm</text>
+      <text class="body soft" x="330" y="479">Use a fresh process and seed for each block.</text>
+      <text class="body soft" x="330" y="503">Pair timings with the parent and frozen baseline.</text>
+    </g>
+    <path class="flow" d="M742 427h30" marker-end="url(#arrow)"/>
+    <g id="decision">
+      <rect x="776" y="351" width="278" height="173" rx="9" fill="#ffffff" stroke="#becfcd" stroke-width="1.4"/>
+      <text class="head" x="790" y="376">Session decision</text>
+      <path d="M799 395v79m0-66h18m-18 66h18" class="flow"/>
+      <circle cx="819" cy="408" r="4.8" fill="#086668"/>
+      <circle cx="819" cy="474" r="4.8" fill="#eff6f5" stroke="#41646a" stroke-width="2"/>
+      <text class="body" x="836" y="410">Both blocks pass</text>
+      <text class="head accent" x="836" y="435">Promote candidate</text>
+      <text class="body" x="836" y="476">Otherwise</text>
+      <text class="head" x="836" y="501">Keep parent</text>
+    </g>
+    <g id="feedback">
+      <path class="flow" d="M915 524v12q0 9-9 9H730 M313 545H65q-9 0-9-9v-27" marker-end="url(#arrow)"/>
+      <text class="body" x="521" y="551" text-anchor="middle" style="font-weight:bold;fill:#26545a">Next round · selected parent and feedback</text>
+      <path class="rule" d="M48 571H1052 M548 588v67"/>
+      <text class="head" x="53" y="603" style="font-size:17px">Default timing gate</text>
+      <text class="body" x="245" y="603">· A/A compares two baseline runs</text>
+      <text class="body" x="53" y="629">Speedup over parent ≥ 1 + max(2%, 2 × A/A noise)</text>
+      <text class="body" x="53" y="653">A/A noise ≤ 5% · paired wins ≥ 75% · beat the baseline</text>
+      <text class="head conditional" x="572" y="603" style="font-size:17px">Knowledge-assisted proposals</text>
+      <text class="body" x="572" y="629">After a stall or two consecutive misses, the proposer</text>
+      <text class="body" x="572" y="653">can consult built-in rules, notes and round reviews.</text>
+    </g>
+  </g>
+  <g id="finalization" transform="translate(0 55)">
+    <rect x="48" y="644" width="28" height="28" rx="5" fill="#325561"/><text class="letter" x="62" y="665" text-anchor="middle">c</text>
+    <text class="section" x="89" y="666">Confirm the selection</text>
+    <text class="command" x="1051" y="665" text-anchor="end">finish</text>
+    <text class="head" x="53" y="708">Independent recheck</text>
+    <text class="body" x="53" y="734">Remeasure against the baseline. If the gain</text>
+    <text class="body" x="53" y="757">fails to hold, retest earlier parents.</text>
+    <path class="flow" d="M435 741h37" marker-end="url(#arrow)"/>
+    <path d="M507 708h-11v71h11 M496 731h11 M496 755h11" class="flow"/>
+    <text class="file" x="520" y="713" style="font-weight:bold">optimized.ttir</text>
+    <text class="body" x="725" y="713">Selected kernel</text>
+    <text class="file" x="520" y="737" style="font-weight:bold">report.md</text>
+    <text class="body" x="725" y="737">Timings and decisions</text>
+    <text class="file" x="520" y="761" style="font-weight:bold">optimized_triton.py</text>
+    <text class="body" x="725" y="761">If the selected edit has a verified port</text>
+    <text class="file" x="520" y="785" style="font-weight:bold">knowledge/learned/</text>
+    <text class="body" x="725" y="785">Notes from confirmed edits</text>
+  </g>
+  <g id="standalone-commands" transform="translate(0 80)">
+    <path class="rule" d="M48 791H1052"/>
+    <text class="body" x="48" y="825" style="font-weight:bold">Optional commands</text>
+    <text class="file accent" x="255" y="825" style="font-weight:bold">verify</text>
+    <text class="body" x="328" y="825">Check a candidate’s outputs</text>
+    <path class="rule" d="M582 809v20"/>
+    <text class="file accent" x="606" y="825" style="font-weight:bold">replay</text>
+    <text class="body" x="679" y="825">Retest the selection with a new seed</text>
+  </g>
+</svg>

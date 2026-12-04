@@ -1,0 +1,245 @@
+{
+  "op": "layer_norm",
+  "shape": [
+    4096,
+    1536
+  ],
+  "index": 1,
+  "mode": "repeat",
+  "seed": 9552,
+  "device": "2",
+  "options": {},
+  "abi": [
+    "*fp16",
+    "*fp16",
+    "*fp16",
+    "*fp16",
+    "*fp32",
+    "*fp32",
+    "i32",
+    "i32",
+    "fp32"
+  ],
+  "stages": {
+    "original": {
+      "file": "ir/layer_norm/8c92f7d44f48dc73c267/baseline.ttir",
+      "ttir": "f5c3d58e8f2f6fdc11315e6acbd124fb167dddfdf5ebeba6b3149c992dd011e1",
+      "npubin": "2764ae2f7b2ba78baf26b0b5e21235e76feda7b7bb734b4fac10fc4bcd34dbe7",
+      "grid": [
+        4096,
+        1,
+        1
+      ]
+    },
+    "tile2048": {
+      "file": "ir/layer_norm/8c92f7d44f48dc73c267/round1.ttir",
+      "ttir": "11156de6a88297741bc73782c0d5752b0661f02d74eb5f77eb97bc68508fa7bd",
+      "npubin": "f975f5a1c24637447cec79a1c64ff0105151cf72c1c4e38ad6df658b59f2d44d",
+      "grid": [
+        4096,
+        1,
+        1
+      ]
+    },
+    "unroll": {
+      "file": "h100_port/ir/layer_norm/00d4462fb701d683decc/candidate.ttir",
+      "ttir": "00d4462fb701d683decc50aa03476eb97f0dffa78f1380ae443d4c3d65139a72",
+      "npubin": "dc4f5161d547f3b1383d0d33917247cd21a9eb13059758469fa388e787e0dfa3",
+      "grid": [
+        4096,
+        1,
+        1
+      ]
+    },
+    "exact": {
+      "file": "round3/ir/ln_exact/layer_norm/4564290c0ba2e99c13c6/candidate.ttir",
+      "ttir": "4564290c0ba2e99c13c6f51859e1544a4bec634e9e58748b030ef6c1698979f7",
+      "npubin": "8e644375330c58ff34a5e45062b8ecf72729089f6f2b194533b6bf057b938a27",
+      "grid": [
+        4096,
+        1,
+        1
+      ]
+    },
+    "reuse": {
+      "file": "round3/ir/ln_reuse/layer_norm/a1425951e662fae9c12f/candidate.ttir",
+      "ttir": "a1425951e662fae9c12fc9d885d300255b7281c9740b3bfbaa0d559c66a1dbe1",
+      "npubin": "7ce5420f89f06b45be72a72daa6a93a2ae94939c9d67bbfd0d7fd7aff4adf013",
+      "grid": [
+        4096,
+        1,
+        1
+      ]
+    }
+  },
+  "rejected": {},
+  "accuracy": {
+    "original": {
+      "max_checked_abs_error": 0.00440622919856537,
+      "guards": true
+    },
+    "tile2048": {
+      "max_checked_abs_error": 0.00440622919856537,
+      "guards": true
+    },
+    "unroll": {
+      "max_checked_abs_error": 0.00440622919856537,
+      "guards": true
+    },
+    "exact": {
+      "max_checked_abs_error": 0.00440622919856537,
+      "guards": true
+    },
+    "reuse": {
+      "max_checked_abs_error": 0.00440622919856537,
+      "guards": true
+    }
+  },
+  "rounds": 7,
+  "launches_per_graph": 16,
+  "rep_ms": 10,
+  "control": "original",
+  "raw": [
+    {
+      "order": [
+        "reuse",
+        "unroll",
+        "tile2048",
+        "control",
+        "original",
+        "exact"
+      ],
+      "us": {
+        "reuse": 324.343740940094,
+        "unroll": 322.1762478351593,
+        "tile2048": 331.12311363220215,
+        "control": 339.62687849998474,
+        "original": 334.1768682003021,
+        "exact": 320.99688053131104
+      }
+    },
+    {
+      "order": [
+        "tile2048",
+        "reuse",
+        "exact",
+        "unroll",
+        "original",
+        "control"
+      ],
+      "us": {
+        "tile2048": 331.21436834335327,
+        "reuse": 324.55936074256897,
+        "exact": 320.7668662071228,
+        "unroll": 322.20688462257385,
+        "original": 333.8812589645386,
+        "control": 339.6424949169159
+      }
+    },
+    {
+      "order": [
+        "reuse",
+        "tile2048",
+        "exact",
+        "unroll",
+        "control",
+        "original"
+      ],
+      "us": {
+        "reuse": 324.73188638687134,
+        "tile2048": 331.096887588501,
+        "exact": 320.78561186790466,
+        "unroll": 322.4981129169464,
+        "control": 339.97687697410583,
+        "original": 333.6237370967865
+      }
+    },
+    {
+      "order": [
+        "control",
+        "reuse",
+        "unroll",
+        "original",
+        "exact",
+        "tile2048"
+      ],
+      "us": {
+        "control": 339.8856222629547,
+        "reuse": 324.40000772476196,
+        "unroll": 322.2149908542633,
+        "original": 333.5656225681305,
+        "exact": 320.8281397819519,
+        "tile2048": 331.0737609863281
+      }
+    },
+    {
+      "order": [
+        "control",
+        "reuse",
+        "original",
+        "unroll",
+        "tile2048",
+        "exact"
+      ],
+      "us": {
+        "control": 339.68937397003174,
+        "reuse": 324.39500093460083,
+        "original": 333.87061953544617,
+        "unroll": 323.0206370353699,
+        "tile2048": 331.09375834465027,
+        "exact": 320.7874894142151
+      }
+    },
+    {
+      "order": [
+        "tile2048",
+        "unroll",
+        "control",
+        "reuse",
+        "exact",
+        "original"
+      ],
+      "us": {
+        "tile2048": 331.10061287879944,
+        "unroll": 322.19311594963074,
+        "control": 339.647501707077,
+        "reuse": 324.3487477302551,
+        "exact": 320.8237588405609,
+        "original": 333.66748690605164
+      }
+    },
+    {
+      "order": [
+        "exact",
+        "reuse",
+        "control",
+        "tile2048",
+        "unroll",
+        "original"
+      ],
+      "us": {
+        "exact": 321.44874334335327,
+        "reuse": 324.5343863964081,
+        "control": 339.61373567581177,
+        "tile2048": 331.122487783432,
+        "unroll": 322.2149908542633,
+        "original": 333.5506319999695
+      }
+    }
+  ],
+  "medians_us": {
+    "original": 333.66748690605164,
+    "tile2048": 331.10061287879944,
+    "unroll": 322.2149908542633,
+    "exact": 320.8237588405609,
+    "reuse": 324.40000772476196,
+    "control": 339.647501707077
+  },
+  "step_ratios": {
+    "original/tile2048": 1.0077525499120468,
+    "tile2048/unroll": 1.0276445763915358,
+    "unroll/exact": 1.0043227226678244,
+    "exact/reuse": 0.9889893099329374
+  },
+  "aa": 0.9823934674302927
+}

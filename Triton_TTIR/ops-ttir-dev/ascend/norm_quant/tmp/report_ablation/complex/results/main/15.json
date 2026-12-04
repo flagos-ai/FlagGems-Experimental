@@ -1,0 +1,190 @@
+{
+  "op": "norm_quant",
+  "index": 15,
+  "shape": [
+    128,
+    4097
+  ],
+  "mode": "main",
+  "seed": 7506,
+  "device": "8",
+  "stages": [
+    {
+      "grid": [
+        128,
+        1,
+        1
+      ],
+      "abi": [
+        "*fp16",
+        "*fp16",
+        "*fp16",
+        "*fp32",
+        "*i8",
+        "*fp32"
+      ],
+      "options": {},
+      "versions": {
+        "stream": {
+          "file": "ir/norm_quant/18b756ebb913fd550ddb/lane_default_v1.ttir",
+          "ttir": "31b013d44a217e8cb9e040e62475addc13a1c527aa4db4a135d5a07b3d4a3ee9",
+          "npubin": "81afc36deb5a193d55d63d7af006fbdda941457519af5e1c30d4ead34b594e08",
+          "ub_bits": 0
+        },
+        "reciprocal": {
+          "file": "h100_port/ir/norm_quant/78ee9607c8a7def39d8a/candidate.ttir",
+          "ttir": "78ee9607c8a7def39d8a43119fb95dc021a33178822cdb784892e3a43ad8915f",
+          "npubin": "c64cbd2a00d19ba1e42c83c88cf4b2afbcec30ba7ff548016c55d1e04a479705"
+        },
+        "final": {
+          "file": "round3/ir/bounded_rne/norm_quant/7ba6699219da35ee3d4d/candidate.ttir",
+          "ttir": "7ba6699219da35ee3d4d6217e2f947b47c4cc9a9b7535ab46080998edecbc461",
+          "npubin": "c5b3e222074614c3c4328669158c3df5494625c304f61326bdb82ae5d38b3ea6"
+        }
+      }
+    }
+  ],
+  "correctness": {
+    "stream": {
+      "max_checked_abs_error": 1.0,
+      "guards": true,
+      "output_mismatches_vs_first": [
+        0,
+        0,
+        0
+      ]
+    },
+    "reciprocal": {
+      "max_checked_abs_error": 1.0,
+      "guards": true,
+      "output_mismatches_vs_first": [
+        0,
+        0,
+        0
+      ]
+    },
+    "final": {
+      "max_checked_abs_error": 1.0,
+      "guards": true,
+      "output_mismatches_vs_first": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "steps": [
+    "stream",
+    "reciprocal",
+    "final"
+  ],
+  "launches_per_graph": 16,
+  "rounds": 7,
+  "rep_ms": 20,
+  "raw": [
+    {
+      "order": [
+        "stream",
+        "final",
+        "control",
+        "reciprocal"
+      ],
+      "us": {
+        "stream": 378.2106339931488,
+        "final": 29.619495073954266,
+        "control": 378.25313210487366,
+        "reciprocal": 377.8750002384186
+      }
+    },
+    {
+      "order": [
+        "control",
+        "reciprocal",
+        "stream",
+        "final"
+      ],
+      "us": {
+        "control": 378.3162534236908,
+        "reciprocal": 377.6800036430359,
+        "stream": 378.19594144821167,
+        "final": 29.640626339685348
+      }
+    },
+    {
+      "order": [
+        "reciprocal",
+        "final",
+        "stream",
+        "control"
+      ],
+      "us": {
+        "reciprocal": 378.4356117248535,
+        "final": 29.592647438957577,
+        "stream": 377.92280316352844,
+        "control": 377.96780467033386
+      }
+    },
+    {
+      "order": [
+        "stream",
+        "reciprocal",
+        "final",
+        "control"
+      ],
+      "us": {
+        "stream": 377.88501381874084,
+        "reciprocal": 377.55125761032104,
+        "final": 29.601309980664933,
+        "control": 377.94625759124756
+      }
+    },
+    {
+      "order": [
+        "final",
+        "control",
+        "reciprocal",
+        "stream"
+      ],
+      "us": {
+        "final": 29.586428687686013,
+        "control": 378.0181109905243,
+        "reciprocal": 377.4999976158142,
+        "stream": 377.92062759399414
+      }
+    },
+    {
+      "order": [
+        "stream",
+        "control",
+        "reciprocal",
+        "final"
+      ],
+      "us": {
+        "stream": 377.9037594795227,
+        "control": 378.01626324653625,
+        "reciprocal": 377.5700032711029,
+        "final": 29.619790258861723
+      }
+    },
+    {
+      "order": [
+        "control",
+        "stream",
+        "reciprocal",
+        "final"
+      ],
+      "us": {
+        "control": 378.0575096607208,
+        "stream": 378.06907296180725,
+        "reciprocal": 377.78937816619873,
+        "final": 29.631518182300386
+      }
+    }
+  ],
+  "aa": 0.9998379563991531,
+  "adjacent": {
+    "reciprocal": 1.0008840023750214,
+    "final": 12.75454558791253
+  },
+  "first_to_final": 12.76582063650456
+}

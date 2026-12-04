@@ -1,0 +1,323 @@
+#loc = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":8:0)
+#loc1 = loc(unknown)
+#loc29 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":27:16)
+#loc32 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":28:16)
+#loc41 = loc("DX"(#loc))
+#loc42 = loc("DY"(#loc))
+#loc43 = loc("X"(#loc))
+#loc44 = loc("W"(#loc))
+#loc45 = loc("Mean"(#loc))
+#loc46 = loc("Rstd"(#loc))
+#loc47 = loc("stride"(#loc))
+#loc48 = loc("N"(#loc))
+#loc75 = loc("c1"(#loc29))
+#loc77 = loc("c2"(#loc32))
+#loc84 = loc(callsite(#loc1 at #loc75))
+#loc86 = loc(callsite(#loc1 at #loc77))
+module attributes {hacc.target = #hacc.target<"Ascend910_9382">} {
+  tt.func public @layer_norm_bwd_dx(%DX: !tt.ptr<f16> {tt.divisibility = 16 : i32} loc("DX"(#loc)), %DY: !tt.ptr<f16> {tt.divisibility = 16 : i32} loc("DY"(#loc)), %X: !tt.ptr<f16> {tt.divisibility = 16 : i32} loc("X"(#loc)), %W: !tt.ptr<f16> {tt.divisibility = 16 : i32} loc("W"(#loc)), %Mean: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("Mean"(#loc)), %Rstd: !tt.ptr<f32> {tt.divisibility = 16 : i32} loc("Rstd"(#loc)), %stride: i32 {tt.divisibility = 16 : i32} loc("stride"(#loc)), %N: i32 {tt.divisibility = 16 : i32} loc("N"(#loc))) attributes {noinline = false} {
+    %specialized_n = arith.constant 4096 : i32
+    %ny = tt.get_num_programs y : i32
+    %one = arith.constant 1 : i32
+    %batching = arith.cmpi sgt, %ny, %one : i32
+    scf.if %batching {
+    %g = arith.constant 8 : i32
+    %k = arith.constant 1024 : i32
+    %z = arith.constant 0 : i32
+    %zeros = arith.constant dense<0.0> : tensor<8x1024xf32>
+    %hzero = arith.constant dense<0.0> : tensor<8x1024xf16>
+    %wzero = arith.constant dense<0.0> : tensor<1024xf16>
+    %rs = tt.make_range {start = 0 : i32, end = 8 : i32} : tensor<8xi32>
+    %cs = tt.make_range {start = 0 : i32, end = 1024 : i32} : tensor<1024xi32>
+    %block = tt.get_program_id y : i32
+    %base = arith.muli %block, %g : i32
+    %br = tt.splat %base : i32 -> tensor<8xi32>
+    %rows = arith.addi %rs, %br : tensor<8xi32>
+    %stride_v = tt.splat %stride : i32 -> tensor<8xi32>
+    %rowoff = arith.muli %rows, %stride_v : tensor<8xi32>
+      %roff_e = tt.expand_dims %rowoff {axis = 1 : i32} : tensor<8xi32> -> tensor<8x1xi32>
+      %roff = tt.broadcast %roff_e : tensor<8x1xi32> -> tensor<8x1024xi32>
+    %mup = tt.splat %Mean : !tt.ptr<f32> -> tensor<8x!tt.ptr<f32>>
+    %mua = tt.addptr %mup, %rows : tensor<8x!tt.ptr<f32>>, tensor<8xi32>
+    %muv = tt.load %mua : tensor<8x!tt.ptr<f32>>
+      %mu_e = tt.expand_dims %muv {axis = 1 : i32} : tensor<8xf32> -> tensor<8x1xf32>
+      %mu = tt.broadcast %mu_e : tensor<8x1xf32> -> tensor<8x1024xf32>
+    %invp = tt.splat %Rstd : !tt.ptr<f32> -> tensor<8x!tt.ptr<f32>>
+    %inva = tt.addptr %invp, %rows : tensor<8x!tt.ptr<f32>>, tensor<8xi32>
+    %invv = tt.load %inva : tensor<8x!tt.ptr<f32>>
+      %inv_e = tt.expand_dims %invv {axis = 1 : i32} : tensor<8xf32> -> tensor<8x1xf32>
+      %inv = tt.broadcast %inv_e : tensor<8x1xf32> -> tensor<8x1024xf32>
+    %lane:2 = scf.for %off = %z to %specialized_n step %k iter_args(%a = %zeros, %b = %zeros) -> (tensor<8x1024xf32>, tensor<8x1024xf32>) : i32 {
+      %offv = tt.splat %off : i32 -> tensor<1024xi32>
+      %cols = arith.addi %cs, %offv : tensor<1024xi32>
+      %coff_e = tt.expand_dims %cols {axis = 0 : i32} : tensor<1024xi32> -> tensor<1x1024xi32>
+      %coff = tt.broadcast %coff_e : tensor<1x1024xi32> -> tensor<8x1024xi32>
+      %addr = arith.addi %roff, %coff : tensor<8x1024xi32>
+      %xp = tt.splat %X : !tt.ptr<f16> -> tensor<8x1024x!tt.ptr<f16>>
+      %xa = tt.addptr %xp, %addr : tensor<8x1024x!tt.ptr<f16>>, tensor<8x1024xi32>
+      %xh = tt.load %xa : tensor<8x1024x!tt.ptr<f16>>
+      %x = arith.extf %xh : tensor<8x1024xf16> to tensor<8x1024xf32>
+      %dyp = tt.splat %DY : !tt.ptr<f16> -> tensor<8x1024x!tt.ptr<f16>>
+      %dya = tt.addptr %dyp, %addr : tensor<8x1024x!tt.ptr<f16>>, tensor<8x1024xi32>
+      %dyh = tt.load %dya : tensor<8x1024x!tt.ptr<f16>>
+      %dy = arith.extf %dyh : tensor<8x1024xf16> to tensor<8x1024xf32>
+      %wp = tt.splat %W : !tt.ptr<f16> -> tensor<1024x!tt.ptr<f16>>
+      %wa = tt.addptr %wp, %cols : tensor<1024x!tt.ptr<f16>>, tensor<1024xi32>
+      %wh = tt.load %wa : tensor<1024x!tt.ptr<f16>>
+      %wc = arith.extf %wh : tensor<1024xf16> to tensor<1024xf32>
+      %w_e = tt.expand_dims %wc {axis = 0 : i32} : tensor<1024xf32> -> tensor<1x1024xf32>
+      %w = tt.broadcast %w_e : tensor<1x1024xf32> -> tensor<8x1024xf32>
+      %center = arith.subf %x, %mu : tensor<8x1024xf32>
+      %xhat_full = arith.mulf %center, %inv : tensor<8x1024xf32>
+      %wd = arith.mulf %w, %dy : tensor<8x1024xf32>
+      %prod = arith.mulf %xhat_full, %wd : tensor<8x1024xf32>
+      %aa = arith.addf %a, %prod : tensor<8x1024xf32>
+      %bb = arith.addf %b, %wd : tensor<8x1024xf32>
+      scf.yield %aa, %bb : tensor<8x1024xf32>, tensor<8x1024xf32>
+    }
+    %beta_sum = "tt.reduce"(%lane#0) <{axis = 1 : i32}> ({
+    ^bb0(%lhs: f32, %rhs: f32):
+      %plus = arith.addf %lhs, %rhs : f32
+      tt.reduce.return %plus : f32
+    }) : (tensor<8x1024xf32>) -> tensor<8xf32>
+    %beta_n = arith.constant dense<4096.0> : tensor<8xf32>
+    %beta_v = arith.divf %beta_sum, %beta_n : tensor<8xf32>
+      %beta_e = tt.expand_dims %beta_v {axis = 1 : i32} : tensor<8xf32> -> tensor<8x1xf32>
+      %beta = tt.broadcast %beta_e : tensor<8x1xf32> -> tensor<8x1024xf32>
+    %alpha_sum = "tt.reduce"(%lane#1) <{axis = 1 : i32}> ({
+    ^bb0(%lhs: f32, %rhs: f32):
+      %plus = arith.addf %lhs, %rhs : f32
+      tt.reduce.return %plus : f32
+    }) : (tensor<8x1024xf32>) -> tensor<8xf32>
+    %alpha_n = arith.constant dense<4096.0> : tensor<8xf32>
+    %alpha_v = arith.divf %alpha_sum, %alpha_n : tensor<8xf32>
+      %alpha_e = tt.expand_dims %alpha_v {axis = 1 : i32} : tensor<8xf32> -> tensor<8x1xf32>
+      %alpha = tt.broadcast %alpha_e : tensor<8x1xf32> -> tensor<8x1024xf32>
+    scf.for %off = %z to %specialized_n step %k : i32 {
+      %offv = tt.splat %off : i32 -> tensor<1024xi32>
+      %cols = arith.addi %cs, %offv : tensor<1024xi32>
+      %coff_e = tt.expand_dims %cols {axis = 0 : i32} : tensor<1024xi32> -> tensor<1x1024xi32>
+      %coff = tt.broadcast %coff_e : tensor<1x1024xi32> -> tensor<8x1024xi32>
+      %addr = arith.addi %roff, %coff : tensor<8x1024xi32>
+      %xp = tt.splat %X : !tt.ptr<f16> -> tensor<8x1024x!tt.ptr<f16>>
+      %xa = tt.addptr %xp, %addr : tensor<8x1024x!tt.ptr<f16>>, tensor<8x1024xi32>
+      %xh = tt.load %xa : tensor<8x1024x!tt.ptr<f16>>
+      %x = arith.extf %xh : tensor<8x1024xf16> to tensor<8x1024xf32>
+      %dyp = tt.splat %DY : !tt.ptr<f16> -> tensor<8x1024x!tt.ptr<f16>>
+      %dya = tt.addptr %dyp, %addr : tensor<8x1024x!tt.ptr<f16>>, tensor<8x1024xi32>
+      %dyh = tt.load %dya : tensor<8x1024x!tt.ptr<f16>>
+      %dy = arith.extf %dyh : tensor<8x1024xf16> to tensor<8x1024xf32>
+      %wp = tt.splat %W : !tt.ptr<f16> -> tensor<1024x!tt.ptr<f16>>
+      %wa = tt.addptr %wp, %cols : tensor<1024x!tt.ptr<f16>>, tensor<1024xi32>
+      %wh = tt.load %wa : tensor<1024x!tt.ptr<f16>>
+      %wc = arith.extf %wh : tensor<1024xf16> to tensor<1024xf32>
+      %w_e = tt.expand_dims %wc {axis = 0 : i32} : tensor<1024xf32> -> tensor<1x1024xf32>
+      %w = tt.broadcast %w_e : tensor<1x1024xf32> -> tensor<8x1024xf32>
+      %center = arith.subf %x, %mu : tensor<8x1024xf32>
+      %xhat_full = arith.mulf %center, %inv : tensor<8x1024xf32>
+      %wd = arith.mulf %w, %dy : tensor<8x1024xf32>
+      %t1 = arith.mulf %xhat_full, %beta : tensor<8x1024xf32>
+      %t2 = arith.addf %t1, %alpha : tensor<8x1024xf32>
+      %t3 = arith.subf %wd, %t2 : tensor<8x1024xf32>
+      %out = arith.mulf %t3, %inv : tensor<8x1024xf32>
+      %out_h = arith.truncf %out : tensor<8x1024xf32> to tensor<8x1024xf16>
+      %dstp = tt.splat %DX : !tt.ptr<f16> -> tensor<8x1024x!tt.ptr<f16>>
+      %dst = tt.addptr %dstp, %addr : tensor<8x1024x!tt.ptr<f16>>, tensor<8x1024xi32>
+      tt.store %dst, %out_h : tensor<8x1024x!tt.ptr<f16>>
+    }
+    } else {
+    %matches_n = arith.cmpi eq, %N, %specialized_n : i32
+    scf.if %matches_n {
+    %cst = arith.constant dense<0.000000e+00> : tensor<4096xf16> loc(#loc1)
+    %cst_0 = arith.constant dense<0.000000e+00> : tensor<4096xf32> loc(#loc1)
+    %row = tt.get_program_id x : i32 loc(#loc49)
+    %cols = tt.make_range {end = 4096 : i32, start = 0 : i32} : tensor<4096xi32> loc(#loc50)
+    %mask = tt.splat %specialized_n : i32 -> tensor<4096xi32> loc(#loc51)
+    %mask_1 = arith.cmpi slt, %cols, %mask : tensor<4096xi32> loc(#loc51)
+    %X_2 = arith.muli %row, %stride : i32 loc(#loc52)
+    %X_3 = tt.addptr %X, %X_2 : !tt.ptr<f16>, i32 loc(#loc53)
+    %DY_4 = tt.addptr %DY, %X_2 : !tt.ptr<f16>, i32 loc(#loc54)
+    %DX_5 = tt.addptr %DX, %X_2 : !tt.ptr<f16>, i32 loc(#loc55)
+    %x = tt.splat %X_3 : !tt.ptr<f16> -> tensor<4096x!tt.ptr<f16>> loc(#loc56)
+    %x_6 = tt.addptr %x, %cols : tensor<4096x!tt.ptr<f16>>, tensor<4096xi32> loc(#loc56)
+    %x_7 = tt.load %x_6 : tensor<4096x!tt.ptr<f16>> loc(#loc57)
+    %x_8 = arith.extf %x_7 : tensor<4096xf16> to tensor<4096xf32> loc(#loc58)
+    %dy = tt.splat %DY_4 : !tt.ptr<f16> -> tensor<4096x!tt.ptr<f16>> loc(#loc59)
+    %dy_9 = tt.addptr %dy, %cols : tensor<4096x!tt.ptr<f16>>, tensor<4096xi32> loc(#loc59)
+    %dy_10 = tt.load %dy_9 : tensor<4096x!tt.ptr<f16>> loc(#loc60)
+    %dy_11 = arith.extf %dy_10 : tensor<4096xf16> to tensor<4096xf32> loc(#loc61)
+    %w = tt.splat %W : !tt.ptr<f16> -> tensor<4096x!tt.ptr<f16>> loc(#loc62)
+    %w_12 = tt.addptr %w, %cols : tensor<4096x!tt.ptr<f16>>, tensor<4096xi32> loc(#loc62)
+    %w_13 = tt.load %w_12 : tensor<4096x!tt.ptr<f16>> loc(#loc63)
+    %w_14 = arith.extf %w_13 : tensor<4096xf16> to tensor<4096xf32> loc(#loc64)
+    %mean = tt.addptr %Mean, %row : !tt.ptr<f32>, i32 loc(#loc65)
+    %mean_15 = tt.load %mean : !tt.ptr<f32> loc(#loc66)
+    %rstd = tt.addptr %Rstd, %row : !tt.ptr<f32>, i32 loc(#loc67)
+    %rstd_16 = tt.load %rstd : !tt.ptr<f32> loc(#loc68)
+    %xhat = tt.splat %mean_15 : f32 -> tensor<4096xf32> loc(#loc69)
+    %xhat_17 = arith.subf %x_8, %xhat : tensor<4096xf32> loc(#loc69)
+    %xhat_18 = tt.splat %rstd_16 : f32 -> tensor<4096xf32> loc(#loc70)
+    %xhat_19 = arith.mulf %xhat_17, %xhat_18 : tensor<4096xf32> loc(#loc70)
+    %wdy = arith.mulf %w_14, %dy_11 : tensor<4096xf32> loc(#loc71)
+    %c1 = arith.mulf %xhat_19, %wdy : tensor<4096xf32> loc(#loc74)
+    %c1_22 = "tt.reduce"(%c1) <{axis = 0 : i32}> ({
+    ^bb0(%c1_31: f32 loc(callsite(#loc1 at #loc75)), %c1_32: f32 loc(callsite(#loc1 at #loc75))):
+      %c1_33 = arith.addf %c1_31, %c1_32 : f32 loc(#loc87)
+      tt.reduce.return %c1_33 : f32 loc(#loc83)
+    }) : (tensor<4096xf32>) -> f32 loc(#loc83)
+    %c1_23 = arith.sitofp %specialized_n : i32 to f32 loc(#loc76)
+    %one_inv = arith.constant 1.0 : f32
+    %shared_inv_n = arith.divf %one_inv, %c1_23 : f32
+    %c1_24 = arith.mulf %c1_22, %shared_inv_n : f32 loc(#loc76)
+    %c2 = "tt.reduce"(%wdy) <{axis = 0 : i32}> ({
+    ^bb0(%c2_31: f32 loc(callsite(#loc1 at #loc77)), %c2_32: f32 loc(callsite(#loc1 at #loc77))):
+      %c2_33 = arith.addf %c2_31, %c2_32 : f32 loc(#loc88)
+      tt.reduce.return %c2_33 : f32 loc(#loc85)
+    }) : (tensor<4096xf32>) -> f32 loc(#loc85)
+    %c2_25 = arith.mulf %c2, %shared_inv_n : f32 loc(#loc78)
+    %dx = tt.splat %c1_24 : f32 -> tensor<4096xf32> loc(#loc79)
+    %dx_26 = arith.mulf %xhat_19, %dx : tensor<4096xf32> loc(#loc79)
+    %dx_27 = tt.splat %c2_25 : f32 -> tensor<4096xf32> loc(#loc80)
+    %dx_28 = arith.addf %dx_26, %dx_27 : tensor<4096xf32> loc(#loc80)
+    %dx_29 = arith.subf %wdy, %dx_28 : tensor<4096xf32> loc(#loc81)
+    %dx_30 = arith.mulf %dx_29, %xhat_18 : tensor<4096xf32> loc(#loc82)
+    %0 = tt.splat %DX_5 : !tt.ptr<f16> -> tensor<4096x!tt.ptr<f16>> loc(#loc38)
+    %1 = tt.addptr %0, %cols : tensor<4096x!tt.ptr<f16>>, tensor<4096xi32> loc(#loc38)
+    %2 = arith.truncf %dx_30 : tensor<4096xf32> to tensor<4096xf16> loc(#loc39)
+    tt.store %1, %2 : tensor<4096x!tt.ptr<f16>> loc(#loc39)
+    } else {
+    %cst = arith.constant dense<0.000000e+00> : tensor<4096xf16> loc(#loc1)
+    %cst_0 = arith.constant dense<0.000000e+00> : tensor<4096xf32> loc(#loc1)
+    %row = tt.get_program_id x : i32 loc(#loc49)
+    %cols = tt.make_range {end = 4096 : i32, start = 0 : i32} : tensor<4096xi32> loc(#loc50)
+    %mask = tt.splat %N : i32 -> tensor<4096xi32> loc(#loc51)
+    %mask_1 = arith.cmpi slt, %cols, %mask : tensor<4096xi32> loc(#loc51)
+    %X_2 = arith.muli %row, %stride : i32 loc(#loc52)
+    %X_3 = tt.addptr %X, %X_2 : !tt.ptr<f16>, i32 loc(#loc53)
+    %DY_4 = tt.addptr %DY, %X_2 : !tt.ptr<f16>, i32 loc(#loc54)
+    %DX_5 = tt.addptr %DX, %X_2 : !tt.ptr<f16>, i32 loc(#loc55)
+    %x = tt.splat %X_3 : !tt.ptr<f16> -> tensor<4096x!tt.ptr<f16>> loc(#loc56)
+    %x_6 = tt.addptr %x, %cols : tensor<4096x!tt.ptr<f16>>, tensor<4096xi32> loc(#loc56)
+    %x_7 = tt.load %x_6, %mask_1, %cst : tensor<4096x!tt.ptr<f16>> loc(#loc57)
+    %x_8 = arith.extf %x_7 : tensor<4096xf16> to tensor<4096xf32> loc(#loc58)
+    %dy = tt.splat %DY_4 : !tt.ptr<f16> -> tensor<4096x!tt.ptr<f16>> loc(#loc59)
+    %dy_9 = tt.addptr %dy, %cols : tensor<4096x!tt.ptr<f16>>, tensor<4096xi32> loc(#loc59)
+    %dy_10 = tt.load %dy_9, %mask_1, %cst : tensor<4096x!tt.ptr<f16>> loc(#loc60)
+    %dy_11 = arith.extf %dy_10 : tensor<4096xf16> to tensor<4096xf32> loc(#loc61)
+    %w = tt.splat %W : !tt.ptr<f16> -> tensor<4096x!tt.ptr<f16>> loc(#loc62)
+    %w_12 = tt.addptr %w, %cols : tensor<4096x!tt.ptr<f16>>, tensor<4096xi32> loc(#loc62)
+    %w_13 = tt.load %w_12, %mask_1, %cst : tensor<4096x!tt.ptr<f16>> loc(#loc63)
+    %w_14 = arith.extf %w_13 : tensor<4096xf16> to tensor<4096xf32> loc(#loc64)
+    %mean = tt.addptr %Mean, %row : !tt.ptr<f32>, i32 loc(#loc65)
+    %mean_15 = tt.load %mean : !tt.ptr<f32> loc(#loc66)
+    %rstd = tt.addptr %Rstd, %row : !tt.ptr<f32>, i32 loc(#loc67)
+    %rstd_16 = tt.load %rstd : !tt.ptr<f32> loc(#loc68)
+    %xhat = tt.splat %mean_15 : f32 -> tensor<4096xf32> loc(#loc69)
+    %xhat_17 = arith.subf %x_8, %xhat : tensor<4096xf32> loc(#loc69)
+    %xhat_18 = tt.splat %rstd_16 : f32 -> tensor<4096xf32> loc(#loc70)
+    %xhat_19 = arith.mulf %xhat_17, %xhat_18 : tensor<4096xf32> loc(#loc70)
+    %wdy = arith.mulf %w_14, %dy_11 : tensor<4096xf32> loc(#loc71)
+    %c1 = arith.mulf %xhat_19, %wdy : tensor<4096xf32> loc(#loc74)
+    %c1_22 = "tt.reduce"(%c1) <{axis = 0 : i32}> ({
+    ^bb0(%c1_31: f32 loc(callsite(#loc1 at #loc75)), %c1_32: f32 loc(callsite(#loc1 at #loc75))):
+      %c1_33 = arith.addf %c1_31, %c1_32 : f32 loc(#loc87)
+      tt.reduce.return %c1_33 : f32 loc(#loc83)
+    }) : (tensor<4096xf32>) -> f32 loc(#loc83)
+    %c1_23 = arith.sitofp %N : i32 to f32 loc(#loc76)
+    %one_inv = arith.constant 1.0 : f32
+    %shared_inv_n = arith.divf %one_inv, %c1_23 : f32
+    %c1_24 = arith.mulf %c1_22, %shared_inv_n : f32 loc(#loc76)
+    %c2 = "tt.reduce"(%wdy) <{axis = 0 : i32}> ({
+    ^bb0(%c2_31: f32 loc(callsite(#loc1 at #loc77)), %c2_32: f32 loc(callsite(#loc1 at #loc77))):
+      %c2_33 = arith.addf %c2_31, %c2_32 : f32 loc(#loc88)
+      tt.reduce.return %c2_33 : f32 loc(#loc85)
+    }) : (tensor<4096xf32>) -> f32 loc(#loc85)
+    %c2_25 = arith.mulf %c2, %shared_inv_n : f32 loc(#loc78)
+    %dx = tt.splat %c1_24 : f32 -> tensor<4096xf32> loc(#loc79)
+    %dx_26 = arith.mulf %xhat_19, %dx : tensor<4096xf32> loc(#loc79)
+    %dx_27 = tt.splat %c2_25 : f32 -> tensor<4096xf32> loc(#loc80)
+    %dx_28 = arith.addf %dx_26, %dx_27 : tensor<4096xf32> loc(#loc80)
+    %dx_29 = arith.subf %wdy, %dx_28 : tensor<4096xf32> loc(#loc81)
+    %dx_30 = arith.mulf %dx_29, %xhat_18 : tensor<4096xf32> loc(#loc82)
+    %0 = tt.splat %DX_5 : !tt.ptr<f16> -> tensor<4096x!tt.ptr<f16>> loc(#loc38)
+    %1 = tt.addptr %0, %cols : tensor<4096x!tt.ptr<f16>>, tensor<4096xi32> loc(#loc38)
+    %2 = arith.truncf %dx_30 : tensor<4096xf32> to tensor<4096xf16> loc(#loc39)
+    tt.store %1, %2, %mask_1 : tensor<4096x!tt.ptr<f16>> loc(#loc39)
+    }
+    }
+    tt.return loc(#loc40)
+  } loc(#loc)
+} loc(#loc)
+#loc2 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":10:24)
+#loc3 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":11:24)
+#loc4 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":12:18)
+#loc5 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":13:15)
+#loc6 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":13:9)
+#loc7 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":14:10)
+#loc8 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":15:10)
+#loc9 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":17:20)
+#loc10 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":17:16)
+#loc11 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":17:49)
+#loc12 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":18:22)
+#loc13 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":18:17)
+#loc14 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":18:51)
+#loc15 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":19:20)
+#loc16 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":19:16)
+#loc17 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":19:40)
+#loc18 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":20:26)
+#loc19 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":20:19)
+#loc20 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":21:26)
+#loc21 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":21:19)
+#loc22 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":23:16)
+#loc23 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":23:24)
+#loc24 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":24:14)
+#loc25 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":25:32)
+#loc26 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":26:30)
+#loc27 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":27:23)
+#loc28 = loc("/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/language/standard.py":317:36)
+#loc30 = loc("/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/language/standard.py":278:15)
+#loc31 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":27:38)
+#loc33 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":28:31)
+#loc34 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":29:24)
+#loc35 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":29:29)
+#loc36 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":29:17)
+#loc37 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":29:36)
+#loc38 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":31:18)
+#loc39 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":31:24)
+#loc40 = loc("/root/ops-ttir-dev/layer_norm_backward_dx/tmp/scripts/tutorial.py":31:4)
+#loc49 = loc("row"(#loc2))
+#loc50 = loc("cols"(#loc3))
+#loc51 = loc("mask"(#loc4))
+#loc52 = loc("X"(#loc5))
+#loc53 = loc("X"(#loc6))
+#loc54 = loc("DY"(#loc7))
+#loc55 = loc("DX"(#loc8))
+#loc56 = loc("x"(#loc9))
+#loc57 = loc("x"(#loc10))
+#loc58 = loc("x"(#loc11))
+#loc59 = loc("dy"(#loc12))
+#loc60 = loc("dy"(#loc13))
+#loc61 = loc("dy"(#loc14))
+#loc62 = loc("w"(#loc15))
+#loc63 = loc("w"(#loc16))
+#loc64 = loc("w"(#loc17))
+#loc65 = loc("mean"(#loc18))
+#loc66 = loc("mean"(#loc19))
+#loc67 = loc("rstd"(#loc20))
+#loc68 = loc("rstd"(#loc21))
+#loc69 = loc("xhat"(#loc22))
+#loc70 = loc("xhat"(#loc23))
+#loc71 = loc("wdy"(#loc24))
+#loc72 = loc("xhat"(#loc25))
+#loc73 = loc("wdy"(#loc26))
+#loc74 = loc("c1"(#loc27))
+#loc76 = loc("c1"(#loc31))
+#loc78 = loc("c2"(#loc33))
+#loc79 = loc("dx"(#loc34))
+#loc80 = loc("dx"(#loc35))
+#loc81 = loc("dx"(#loc36))
+#loc82 = loc("dx"(#loc37))
+#loc83 = loc(callsite(#loc28 at #loc75))
+#loc85 = loc(callsite(#loc28 at #loc77))
+#loc87 = loc(callsite(#loc30 at #loc83))
+#loc88 = loc(callsite(#loc30 at #loc85))

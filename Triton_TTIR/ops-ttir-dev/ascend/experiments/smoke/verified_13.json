@@ -1,0 +1,96 @@
+{
+  "target": "GPUTarget(backend='npu', arch='Ascend910_9382', warp_size=0)",
+  "visible_devices": "13",
+  "torch": "2.10.0+cpu",
+  "torch_npu": "2.10.0.post2",
+  "triton": "3.5.1",
+  "flagtree": "0.7.0+ascend.git4f14b49a",
+  "cache": "fresh temporary directory per invocation",
+  "seed": 42,
+  "ascend_math": true,
+  "cases": {
+    "vector_add": {
+      "file": "vector_add/tmp/scripts/tutorial.py",
+      "sha256": "d242385643cf673e6e05c3bfba34e1a9bc46b0cc039a23f576e62f4b0f041f35",
+      "status": "PASS"
+    },
+    "layer_norm": {
+      "file": "layer_norm/tmp/scripts/tutorial.py",
+      "sha256": "d2e4ec99aead9bb63073ee62a983a8107c91188648c04a68582d95ac8cb585bc",
+      "status": "PASS"
+    },
+    "layer_norm_backward_dx": {
+      "file": "layer_norm_backward_dx/tmp/scripts/tutorial.py",
+      "sha256": "17b5c4ee92f43a18d17e6dc5d6c2da5787e15900b3031fb853f3b71bf7e147e0",
+      "status": "PASS"
+    },
+    "var_mean": {
+      "file": "var_mean/tmp/scripts/tutorial.py",
+      "sha256": "66a1ccfdc059536f3a0bc7630242b59079393a59eab8826e6d1d8ae42078c83d",
+      "status": "PASS"
+    },
+    "mean": {
+      "file": "mean/tmp/scripts/tutorial.py",
+      "sha256": "8d2988672bbe3f99242dfa3209e3185f5805cbe145353d3c49398037d45de5e6",
+      "status": "PASS"
+    },
+    "logsumexp": {
+      "file": "logsumexp/tmp/scripts/tutorial.py",
+      "sha256": "38f4cc2b2d8f4149a6c84ddc905ae979d04700efd47f15eec53878c291d4725f",
+      "status": "PASS"
+    },
+    "mm": {
+      "file": "mm/tmp/scripts/tutorial.py",
+      "sha256": "50ccd205e79d5275b8da09b3bc72cf86b0dc95bc2ef4531548509226b0fcc7b3",
+      "status": "PASS"
+    },
+    "int4_gemm": {
+      "file": "int4_gemm/tmp/scripts/tutorial.py",
+      "sha256": "10cea0f87d58344a2f2359ed2b33fb60794c600ff016fcec5ebcff470e6db360",
+      "status": "PASS"
+    },
+    "partial_topk": {
+      "file": "partial_topk/tmp/scripts/frozen_baseline.py",
+      "sha256": "bdfc60203d92ccb88c19e8c3abe2ab0c443d6c10bfca00926ab18a967220df15",
+      "status": "PASS"
+    },
+    "norm_quant": {
+      "file": "norm_quant/tmp/scripts/frozen_baseline.py",
+      "sha256": "d309cea19c0fbb4d4e7dc4edf4a365e3f8b19e7e9d4a3bb626c03a6ace69293b",
+      "replacement": [
+        "tl.extra.cuda.libdevice.nearbyint(q)",
+        "tl.extra.cann.libdevice.rint(q)"
+      ],
+      "port_sha256": "69ee9b9a8276bf53141d66a11f4fea8bdcb52e4b0fd0259e971ccb0854a79b83",
+      "max_int8_code_error_vs_fp64": 0.0,
+      "different_codes_vs_fp64": 0,
+      "exact_half_ties": [
+        0,
+        0,
+        2,
+        -2
+      ],
+      "status": "PASS"
+    },
+    "moe_routing": {
+      "file": "moe_routing/tmp/scripts/frozen_kernels.py",
+      "sha256": "f466fc3148d7e617b0a51f07402e3ec95b5eb7ff03f62cb6a1df5663c66afc59",
+      "replacement": [
+        "from triton.language.extra.cuda import libdevice",
+        "from triton.language.extra.cann import libdevice"
+      ],
+      "port_sha256": "f6d2da18ab7c9d1a97b710240e4dda42af326f5b04ff064ec4851fe45124808d",
+      "status": "PASS"
+    },
+    "attention_dkdv": {
+      "file": "attention_dkdv/tmp/scripts/frozen_source.py",
+      "sha256": "bd0883431b1edcc572dc8605d971881c59466c8abef94dd78656dd6dc0a0075a",
+      "status": "PASS"
+    },
+    "sum": {
+      "file": "sum/tmp/scripts/tutorial.py",
+      "sha256": "cfd6aa53df0a5fef7354b6b0e340e25594fac593028c2692aec4216bf769870e",
+      "status": "PASS"
+    }
+  }
+}

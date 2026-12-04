@@ -1,0 +1,16 @@
+## TTIR 配置与复现
+
+**[按 shape 查全部基线和优化 TTIR](ttir/README.md)**。32 个 shape 按 D 和 causal 分为 4 个基线组。
+
+### 顶层代表样例
+
+D=64，非因果 dK/dV；例如 (B,H,N,D)=(1,4,256,64)。D=128 和因果模式另有独立配置。
+
+| 文件 | 冻结来源 | SHA256 |
+|---|---|---|
+| [original_triton.py](original_triton.py) | [frozen_source.py](tmp/scripts/frozen_source.py) | `bd0883431b1edcc572dc8605d971881c59466c8abef94dd78656dd6dc0a0075a` |
+| [baseline.ttir](baseline.ttir) | [multiround/r6/ir/d64_c0/baseline.ttir](tmp/multiround/r6/ir/d64_c0/baseline.ttir) | `e960abc19050f47c9e9349fa64e6b8f01e35321956bc1fe8d99535308f56df47` |
+| [optimized.ttir](optimized.ttir) | [multiround/r6/ir/d64_c0/optimized.ttir](tmp/multiround/r6/ir/d64_c0/optimized.ttir) | `a287ce9b82495cc8c0d99aa48d11878cea89a0b2eba1a6eede1afa99c27bd3b7` |
+
+完整配置、阶段及选择依据见 [baseline_manifest.json](tmp/manifests/baseline_manifest.json)、[multiround/r6/selection.json](tmp/multiround/r6/selection.json)。
+精度、计时与复现命令见[实验说明](tmp/history/README.md)。在 H100 目录用 `./replay.sh <原命令及参数>` 执行其中的历史命令。

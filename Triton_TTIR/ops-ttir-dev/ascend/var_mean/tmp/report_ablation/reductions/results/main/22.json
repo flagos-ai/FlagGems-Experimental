@@ -1,0 +1,289 @@
+{
+  "op": "var_mean",
+  "shape": [
+    1024,
+    8192
+  ],
+  "index": 22,
+  "device": "13",
+  "mode": "main",
+  "seed": 1775,
+  "executions": {
+    "original": [
+      {
+        "abi": [
+          "*fp32",
+          "*fp32",
+          "*fp32",
+          "i32",
+          "i32",
+          "i32"
+        ],
+        "options": {},
+        "grid": [
+          1024,
+          1,
+          1
+        ],
+        "file": "ir/var_mean/5e0dffabbb5f89a66a30/baseline.ttir",
+        "ttir": "afbdbde334137d9ed548f903c40b99a1bc0e9aac25f9f172f0292957d66a5bcc",
+        "npubin": "8ce31bda10b803aab41fe9849091e29261f65307dd599266f58c0129291f44a9"
+      }
+    ],
+    "parent": [
+      {
+        "abi": [
+          "*fp32",
+          "*fp32",
+          "*fp32",
+          "i32",
+          "i32",
+          "i32"
+        ],
+        "options": {},
+        "grid": [
+          1024,
+          1,
+          1
+        ],
+        "file": "ir/var_mean/5e0dffabbb5f89a66a30/round1.ttir",
+        "ttir": "b6b0d8ca1f1997e463b2c247b8a6348474ea12487d1b4b80786dbce1c541932a",
+        "npubin": "a69b4badea530ee7cf89db2668c609140467e96a93eaf5524b7107595ee894b5"
+      }
+    ],
+    "one_tile": [
+      {
+        "abi": [
+          "*fp32",
+          "*fp32",
+          "*fp32",
+          "i32",
+          "i32",
+          "i32"
+        ],
+        "options": {},
+        "grid": [
+          1024,
+          1,
+          1
+        ],
+        "file": "round3/ir/var_short_v2/var_mean/b6b0d8ca1f1997e463b2/candidate.ttir",
+        "ttir": "b6b0d8ca1f1997e463b2c247b8a6348474ea12487d1b4b80786dbce1c541932a",
+        "npubin": "a69b4badea530ee7cf89db2668c609140467e96a93eaf5524b7107595ee894b5"
+      }
+    ],
+    "alternative": [
+      {
+        "abi": [
+          "*fp32",
+          "*fp32",
+          "*fp32",
+          "i32",
+          "i32",
+          "i32"
+        ],
+        "options": {},
+        "grid": [
+          1024,
+          1,
+          1
+        ],
+        "file": "round4/ir/rows_chan_v1/var_mean/77bb77e2b1a4eb7031ff/candidate.ttir",
+        "ttir": "77bb77e2b1a4eb7031ff80cb4ca79580bb8791ef6fd6a09af0f11d9b9cce4eb1",
+        "npubin": "eaf39479883038711b269e8aa1c5f166dc31ded420774b94ed050d26d86d7367"
+      }
+    ],
+    "final": [
+      {
+        "abi": [
+          "*fp32",
+          "*fp32",
+          "*fp32",
+          "i32",
+          "i32",
+          "i32"
+        ],
+        "options": {},
+        "grid": [
+          1024,
+          1,
+          1
+        ],
+        "file": "round4/ir/rows_group_v2/var_mean/b6b0d8ca1f1997e463b2/candidate.ttir",
+        "ttir": "b6b0d8ca1f1997e463b2c247b8a6348474ea12487d1b4b80786dbce1c541932a",
+        "npubin": "a69b4badea530ee7cf89db2668c609140467e96a93eaf5524b7107595ee894b5"
+      }
+    ]
+  },
+  "accuracy": {
+    "original": {
+      "max_checked_abs_error": 1.901682864513532e-07,
+      "guards": true
+    },
+    "parent": {
+      "max_checked_abs_error": 1.901682864513532e-07,
+      "guards": true
+    },
+    "one_tile": {
+      "max_checked_abs_error": 1.901682864513532e-07,
+      "guards": true
+    },
+    "alternative": {
+      "max_checked_abs_error": 2.2126463172789101e-07,
+      "guards": true
+    },
+    "final": {
+      "max_checked_abs_error": 1.901682864513532e-07,
+      "guards": true
+    }
+  },
+  "raw": [
+    {
+      "order": [
+        "control",
+        "one_tile",
+        "parent",
+        "final",
+        "original",
+        "alternative"
+      ],
+      "us": {
+        "control": 77.21726596355438,
+        "one_tile": 75.21102708928726,
+        "parent": 74.92955993203556,
+        "final": 74.73735248341279,
+        "original": 74.93485422695385,
+        "alternative": 73.40166966120402
+      }
+    },
+    {
+      "order": [
+        "alternative",
+        "original",
+        "control",
+        "parent",
+        "final",
+        "one_tile"
+      ],
+      "us": {
+        "alternative": 73.33007123735216,
+        "original": 75.05058541017421,
+        "control": 77.2041380405426,
+        "parent": 74.97470519121956,
+        "final": 74.79124910691205,
+        "one_tile": 75.28198466581456
+      }
+    },
+    {
+      "order": [
+        "parent",
+        "alternative",
+        "original",
+        "one_tile",
+        "final",
+        "control"
+      ],
+      "us": {
+        "parent": 75.02132303574506,
+        "alternative": 73.32833607991536,
+        "original": 74.95352801154641,
+        "one_tile": 75.21433690015007,
+        "final": 74.69955612631405,
+        "control": 77.25687325000763
+      }
+    },
+    {
+      "order": [
+        "one_tile",
+        "original",
+        "parent",
+        "alternative",
+        "final",
+        "control"
+      ],
+      "us": {
+        "one_tile": 75.21389512454762,
+        "original": 74.94095493765438,
+        "parent": 74.93786952074836,
+        "alternative": 73.32027620739407,
+        "final": 74.76801732007195,
+        "control": 77.18617469072342
+      }
+    },
+    {
+      "order": [
+        "final",
+        "alternative",
+        "one_tile",
+        "original",
+        "control",
+        "parent"
+      ],
+      "us": {
+        "final": 74.79889953837676,
+        "alternative": 73.33680656221178,
+        "one_tile": 75.28963509727927,
+        "original": 74.94162110721363,
+        "control": 77.22015678882599,
+        "parent": 74.9281644821167
+      }
+    },
+    {
+      "order": [
+        "final",
+        "parent",
+        "alternative",
+        "one_tile",
+        "original",
+        "control"
+      ],
+      "us": {
+        "final": 74.70154762268066,
+        "parent": 74.94044303894043,
+        "alternative": 73.32812415228949,
+        "one_tile": 75.21669303669648,
+        "original": 74.94786907644833,
+        "control": 77.22429931163788
+      }
+    },
+    {
+      "order": [
+        "parent",
+        "final",
+        "original",
+        "one_tile",
+        "alternative",
+        "control"
+      ],
+      "us": {
+        "parent": 74.91507249719956,
+        "final": 74.69426183139576,
+        "original": 74.94919440325569,
+        "one_tile": 75.30566524056827,
+        "alternative": 73.31854104995728,
+        "control": 77.20789313316345
+      }
+    }
+  ],
+  "ratios": {
+    "original/parent": 1.0000990925220983,
+    "original/one_tile": 0.9963711467616286,
+    "original/alternative": 1.0221041001765467,
+    "original/final": 1.0032974076388863,
+    "original/control": 0.9705218402046869,
+    "parent/one_tile": 0.9962576344434501,
+    "parent/alternative": 1.0219877285187664,
+    "parent/final": 1.0025717722428744,
+    "parent/control": 0.9704256782767174,
+    "one_tile/alternative": 1.0258266746267737,
+    "one_tile/final": 1.006561403436397,
+    "one_tile/control": 0.974447761220471,
+    "alternative/final": 0.9815819750044007,
+    "alternative/control": 0.9497106663842446,
+    "final/control": 0.967883951222618
+  },
+  "rounds": 7,
+  "rep_ms": 20,
+  "launches_per_graph": 16,
+  "aa": 0.9705218402046869
+}

@@ -1,0 +1,53 @@
+{
+  "index": 2,
+  "mode": "racecheck",
+  "device": "14",
+  "command": [
+    "mssanitizer",
+    "-t",
+    "racecheck",
+    "--kernel-name=matmul_kernel",
+    "--log-file=/root/ops-ttir-dev/ascend_ttir/mm_tiles_v1/results/sanitizer/02/racecheck.report",
+    "/usr/local/python3.12.13/bin/python",
+    "/root/ops-ttir-dev/ascend_ttir/mm_tiles_v1/validate.py",
+    "2"
+  ],
+  "exit_code": 0,
+  "active": true,
+  "clean": true,
+  "checks": [
+    {
+      "index": 2,
+      "shape": [
+        144,
+        144,
+        272
+      ],
+      "mode": "normal",
+      "config": [
+        128,
+        128,
+        32,
+        8,
+        4,
+        4
+      ],
+      "accuracy": {
+        "candidate": {
+          "max_checked_abs_error": 0.03125,
+          "guards": true
+        }
+      },
+      "matched_baseline": false,
+      "guards": true,
+      "inputs_unchanged": true,
+      "candidate": {
+        "file": "mm_tiles_v1/ttir/7278cdfc518a1acd03ea/k256.ttir",
+        "sha256": "71b0d9508d64b20c8c0712eefd191366d8d592798206e458e181f4cb0951f063",
+        "npubin": "03f76ce31eea8bf8487fb56685831d0641fbb032f40cede55cd32fd224e2ff2b"
+      },
+      "device": "14"
+    }
+  ],
+  "passed": true
+}

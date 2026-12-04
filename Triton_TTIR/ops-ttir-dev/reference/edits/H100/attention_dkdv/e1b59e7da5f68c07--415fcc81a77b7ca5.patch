@@ -1,0 +1,38 @@
+--- baseline/e1b59e7da5f68c072d7742df7679037933ba5d364ffe709e61453d30faf204cc.ttir
++++ optimized/415fcc81a77b7ca5555a8294576ad1b03105a1364c1180506e7e02b75b839520.ttir
+@@ -101,8 +101,6 @@
+       %mask_90 = arith.cmpi sge, %mask_88, %mask_89 : tensor<128x16xi32> loc(#loc211)
+       %pT_91 = arith.select %mask_90, %pT_87, %cst_0 : tensor<128x16xi1>, tensor<128x16xf32> loc(#loc212)
+       %do = tt.load %do_ptrs_79 : tensor<16x64x!tt.ptr<f16>> loc(#loc213)
+-      %ppT = arith.truncf %pT_91 : tensor<128x16xf32> to tensor<128x16xf16> loc(#loc214)
+-      %dv_92 = tt.dot %ppT, %do, %dv, inputPrecision = tf32 : tensor<128x16xf16> * tensor<16x64xf16> -> tensor<128x64xf32> loc(#loc215)
+       %Di = tt.splat %D_15 : !tt.ptr<f32> -> tensor<16x!tt.ptr<f32>> loc(#loc216)
+       %Di_93 = tt.addptr %Di, %offs_m_82 : tensor<16x!tt.ptr<f32>>, tensor<16xi32> loc(#loc216)
+       %Di_94 = tt.load %Di_93 : tensor<16x!tt.ptr<f32>> loc(#loc217)
+@@ -115,6 +113,8 @@
+       %dsT_99 = arith.truncf %dsT_98 : tensor<128x16xf32> to tensor<128x16xf16> loc(#loc223)
+       %dk_100 = tt.trans %qT {order = array<i32: 1, 0>} : tensor<64x16xf16> -> tensor<16x64xf16> loc(#loc224)
+       %dk_101 = tt.dot %dsT_99, %dk_100, %dk_77, inputPrecision = tf32 : tensor<128x16xf16> * tensor<16x64xf16> -> tensor<128x64xf32> loc(#loc225)
++      %ppT = arith.truncf %pT_91 : tensor<128x16xf32> to tensor<128x16xf16> loc(#loc214)
++      %dv_92 = tt.dot %ppT, %do, %dv, inputPrecision = tf32 : tensor<128x16xf16> * tensor<16x64xf16> -> tensor<128x64xf32> loc(#loc215)
+       %curr_m_102 = arith.addi %curr_m_80, %step_m : i32 loc(#loc226)
+       %qT_ptrs_103 = arith.muli %stride_tok, %step_m : i32 loc(#loc227)
+       %qT_ptrs_104 = tt.splat %qT_ptrs_103 : i32 -> tensor<64x16xi32> loc(#loc228)
+@@ -158,8 +158,6 @@
+       %pT_86 = arith.subf %qkT, %pT_85 : tensor<128x32xf32> loc(#loc246)
+       %pT_87 = math.exp2 %pT_86 : tensor<128x32xf32> loc(#loc247)
+       %do = tt.load %do_ptrs_79 : tensor<32x64x!tt.ptr<f16>> loc(#loc248)
+-      %ppT = arith.truncf %pT_87 : tensor<128x32xf32> to tensor<128x32xf16> loc(#loc249)
+-      %dv_88 = tt.dot %ppT, %do, %dv, inputPrecision = tf32 : tensor<128x32xf16> * tensor<32x64xf16> -> tensor<128x64xf32> loc(#loc250)
+       %Di = tt.splat %D_15 : !tt.ptr<f32> -> tensor<32x!tt.ptr<f32>> loc(#loc251)
+       %Di_89 = tt.addptr %Di, %offs_m_82 : tensor<32x!tt.ptr<f32>>, tensor<32xi32> loc(#loc251)
+       %Di_90 = tt.load %Di_89 : tensor<32x!tt.ptr<f32>> loc(#loc252)
+@@ -172,6 +170,8 @@
+       %dsT_95 = arith.truncf %dsT_94 : tensor<128x32xf32> to tensor<128x32xf16> loc(#loc258)
+       %dk_96 = tt.trans %qT {order = array<i32: 1, 0>} : tensor<64x32xf16> -> tensor<32x64xf16> loc(#loc259)
+       %dk_97 = tt.dot %dsT_95, %dk_96, %dk_77, inputPrecision = tf32 : tensor<128x32xf16> * tensor<32x64xf16> -> tensor<128x64xf32> loc(#loc260)
++      %ppT = arith.truncf %pT_87 : tensor<128x32xf32> to tensor<128x32xf16> loc(#loc249)
++      %dv_88 = tt.dot %ppT, %do, %dv, inputPrecision = tf32 : tensor<128x32xf16> * tensor<32x64xf16> -> tensor<128x64xf32> loc(#loc250)
+       %curr_m_98 = arith.addi %curr_m_80, %c32_i32 : i32 loc(#loc261)
+       %qT_ptrs_99 = arith.muli %stride_tok, %c32_i32 : i32 loc(#loc262)
+       %qT_ptrs_100 = tt.splat %qT_ptrs_99 : i32 -> tensor<64x32xi32> loc(#loc263)

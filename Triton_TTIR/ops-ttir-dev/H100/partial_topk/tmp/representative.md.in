@@ -1,0 +1,16 @@
+## TTIR 配置与复现
+
+**[按 shape 查全部基线和优化 TTIR](ttir/README.md)**。30 个 shape 均索引 local、merge 两个阶段的基线与最终选择。
+
+### 顶层代表样例
+
+rows=1、N=65536、K=8。顶层展示第二阶段 merge；完整运行还要先执行 local。源文件含两个阶段。
+
+| 文件 | 冻结来源 | SHA256 |
+|---|---|---|
+| [original_triton.py](original_triton.py) | [frozen_baseline.py](tmp/scripts/frozen_baseline.py) | `bdfc60203d92ccb88c19e8c3abe2ab0c443d6c10bfca00926ab18a967220df15` |
+| [baseline.ttir](baseline.ttir) | [ablation_v1/ir/m1_n65536_k8/merge/baseline.ttir](tmp/ablation_v1/ir/m1_n65536_k8/merge/baseline.ttir) | `c80a9a5c5861814d7d766e719fa4c66819b50982ab11e60f8b0bee4ff558f803` |
+| [optimized.ttir](optimized.ttir) | [multiround/r6/ir/m1_n65536_k8/merge/optimized.ttir](tmp/multiround/r6/ir/m1_n65536_k8/merge/optimized.ttir) | `6f9e1ef68e75bf0e45fb7070169a35c93d70ae68f3812ae3048cc99385fdaea7` |
+
+完整配置、阶段及选择依据见 [ablation_v1/manifest.json](tmp/ablation_v1/manifest.json)、[multiround/r6/selection.json](tmp/multiround/r6/selection.json)。
+精度、计时与复现命令见[实验说明](tmp/history/README.md)。在 H100 目录用 `./replay.sh <原命令及参数>` 执行其中的历史命令。

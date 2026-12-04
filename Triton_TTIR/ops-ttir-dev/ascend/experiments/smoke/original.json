@@ -1,0 +1,80 @@
+{
+  "target": "GPUTarget(backend='npu', arch='Ascend910_9382', warp_size=0)",
+  "visible_devices": "8",
+  "torch": "2.10.0+cpu",
+  "torch_npu": "2.10.0.post2",
+  "triton": "3.5.1",
+  "flagtree": "0.7.0+ascend.git4f14b49a",
+  "cache": "fresh temporary directory per invocation",
+  "seed": 42,
+  "ascend_math": false,
+  "cases": {
+    "vector_add": {
+      "file": "vector_add/tmp/scripts/tutorial.py",
+      "sha256": "d242385643cf673e6e05c3bfba34e1a9bc46b0cc039a23f576e62f4b0f041f35",
+      "status": "PASS"
+    },
+    "layer_norm": {
+      "file": "layer_norm/tmp/scripts/tutorial.py",
+      "sha256": "d2e4ec99aead9bb63073ee62a983a8107c91188648c04a68582d95ac8cb585bc",
+      "status": "PASS"
+    },
+    "layer_norm_backward_dx": {
+      "file": "layer_norm_backward_dx/tmp/scripts/tutorial.py",
+      "sha256": "17b5c4ee92f43a18d17e6dc5d6c2da5787e15900b3031fb853f3b71bf7e147e0",
+      "status": "PASS"
+    },
+    "var_mean": {
+      "file": "var_mean/tmp/scripts/tutorial.py",
+      "sha256": "66a1ccfdc059536f3a0bc7630242b59079393a59eab8826e6d1d8ae42078c83d",
+      "status": "PASS"
+    },
+    "mean": {
+      "file": "mean/tmp/scripts/tutorial.py",
+      "sha256": "8d2988672bbe3f99242dfa3209e3185f5805cbe145353d3c49398037d45de5e6",
+      "status": "PASS"
+    },
+    "logsumexp": {
+      "file": "logsumexp/tmp/scripts/tutorial.py",
+      "sha256": "38f4cc2b2d8f4149a6c84ddc905ae979d04700efd47f15eec53878c291d4725f",
+      "status": "PASS"
+    },
+    "mm": {
+      "file": "mm/tmp/scripts/tutorial.py",
+      "sha256": "50ccd205e79d5275b8da09b3bc72cf86b0dc95bc2ef4531548509226b0fcc7b3",
+      "status": "PASS"
+    },
+    "int4_gemm": {
+      "file": "int4_gemm/tmp/scripts/tutorial.py",
+      "sha256": "10cea0f87d58344a2f2359ed2b33fb60794c600ff016fcec5ebcff470e6db360",
+      "status": "PASS"
+    },
+    "partial_topk": {
+      "file": "partial_topk/tmp/scripts/frozen_baseline.py",
+      "sha256": "bdfc60203d92ccb88c19e8c3abe2ab0c443d6c10bfca00926ab18a967220df15",
+      "status": "PASS"
+    },
+    "norm_quant": {
+      "file": "norm_quant/tmp/scripts/frozen_baseline.py",
+      "sha256": "d309cea19c0fbb4d4e7dc4edf4a365e3f8b19e7e9d4a3bb626c03a6ace69293b",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/compiler/compiler.py\", line 330, in compile\n    next_module = compile_ir(module, metadata)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py\", line 1130, in <lambda>\n    stages[\"mlirbc\"] = lambda src, metadata: linalg_to_bc_by_triton_mlir_opt(src, metadata, options)\n                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py\", line 234, in linalg_to_bc_by_triton_mlir_opt\n    subprocess.run([\n  File \"/usr/local/python3.12.13/lib/python3.12/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['/usr/local/python3.12.13/lib/python3.12/site-packages/triton/_C/triton-mlir-opt', '/tmp/tmp0ip560of/kernel.ttadapter.mlir', '--emit-bytecode', '--emit-bytecode-version=4', '-o', '/tmp/tmp0ip560of/kernel.mlirbc']' returned non-zero exit status 1.\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/root/ops-ttir-dev/ascend_smoke/run.py\", line 313, in main\n    details = CASES[op](mod)\n              ^^^^^^^^^^^^^^\n  File \"/root/ops-ttir-dev/ascend_smoke/run.py\", line 178, in norm_quant\n    src.residual_rms_int8[(m,)](x.npu(), r.npu(), w.npu(), z, q, s, n, n)\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/runtime/jit.py\", line 420, in <lambda>\n    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/runtime/jit.py\", line 736, in run\n    kernel = self._do_compile(key, signature, device, constexprs, options, attrs, warmup)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/runtime/jit.py\", line 864, in _do_compile\n    kernel = self.compile(src, target=target, options=options.__dict__)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/experimental/tle/__init__.py\", line 90, in tle_compile\n    compiled_kernel = original_compile_fn(src, target, options)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/compiler/compiler.py\", line 351, in compile\n    raise MLIRCompilationError(stage_name, error_detail) from e\ntriton.compiler.errors.MLIRCompilationError: \n///------------------[ERROR][Triton][BEG]------------------\n[LinalgIRToBytecodeByTritonMLIROpt] encounters error:\n/tmp/tmp0ip560of/kernel.ttadapter.mlir:89:13: error: Dialect `tt' not found for custom op 'tt.extern_elementwise' \n    %q_45 = tt.extern_elementwise %q_44 {libname = \"\", libpath = \"\", pure = true, symbol = \"__nv_nearbyintf\"} : (tensor<1024xf32>) -> tensor<1024xf32> loc(#loc70)\n            ^\n/tmp/tmp0ip560of/kernel.ttadapter.mlir:89:13: note: Registered dialects: acc, affine, amdgpu, amx, annotation, arith, arm_neon, arm_sme, arm_sve, async, bufferization, builtin, cf, complex, dlti, emitc, func, gpu, hacc, hfusion, hivm, index, irdl, linalg, llvm, math, mathExt, memref, memref_ext, ml_program, mpi, nvgpu, nvvm, omp, pdl, pdl_interp, ptr, quant, rocdl, scf, scope, shape, shard, smt, sparse_tensor, spirv, symbol, tensor, tosa, transform, ub, vector, wasmssa, x86vector, xegpu, xevm ; for more info on dialect registration see https://mlir.llvm.org/getting_started/Faq/#registered-loaded-dependent-whats-up-with-dialects-management\n\n\n[INFO]: The compiled kernel cache is in /tmp/ascend-smoke-cache-bs0qlv2f/MFJER454PIMEN2I624O5VT23CN65YT5DVRL7QUIR34R6G2LA76RA\n\n///------------------[ERROR][Triton][END]------------------\n\n"
+    },
+    "moe_routing": {
+      "file": "moe_routing/tmp/scripts/frozen_kernels.py",
+      "sha256": "f466fc3148d7e617b0a51f07402e3ec95b5eb7ff03f62cb6a1df5663c66afc59",
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/compiler/compiler.py\", line 330, in compile\n    next_module = compile_ir(module, metadata)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py\", line 1130, in <lambda>\n    stages[\"mlirbc\"] = lambda src, metadata: linalg_to_bc_by_triton_mlir_opt(src, metadata, options)\n                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py\", line 234, in linalg_to_bc_by_triton_mlir_opt\n    subprocess.run([\n  File \"/usr/local/python3.12.13/lib/python3.12/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['/usr/local/python3.12.13/lib/python3.12/site-packages/triton/_C/triton-mlir-opt', '/tmp/tmpmjgqn3u2/kernel.ttadapter.mlir', '--emit-bytecode', '--emit-bytecode-version=4', '-o', '/tmp/tmpmjgqn3u2/kernel.mlirbc']' returned non-zero exit status 1.\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/root/ops-ttir-dev/ascend_smoke/run.py\", line 313, in main\n    details = CASES[op](mod)\n              ^^^^^^^^^^^^^^\n  File \"/root/ops-ttir-dev/ascend_smoke/run.py\", line 204, in moe_routing\n    src.topk_with_k2_triton[(m * 8,)](xdev, bdev, groups, e // 8, 8, e, 8, 1, e // 8, tl.float32)\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/runtime/jit.py\", line 420, in <lambda>\n    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/runtime/jit.py\", line 736, in run\n    kernel = self._do_compile(key, signature, device, constexprs, options, attrs, warmup)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/runtime/jit.py\", line 864, in _do_compile\n    kernel = self.compile(src, target=target, options=options.__dict__)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/experimental/tle/__init__.py\", line 90, in tle_compile\n    compiled_kernel = original_compile_fn(src, target, options)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/compiler/compiler.py\", line 351, in compile\n    raise MLIRCompilationError(stage_name, error_detail) from e\ntriton.compiler.errors.MLIRCompilationError: \n///------------------[ERROR][Triton][BEG]------------------\n[LinalgIRToBytecodeByTritonMLIROpt] encounters error:\n/tmp/tmpmjgqn3u2/kernel.ttadapter.mlir:80:17: error: Dialect `tt' not found for custom op 'tt.extern_elementwise' \n    %x_f32_23 = tt.extern_elementwise %x_f32_22 {libname = \"\", libpath = \"\", pure = true, symbol = \"__nv_tanhf\"} : (tensor<32xf32>) -> tensor<32xf32> loc(#loc59)\n                ^\n/tmp/tmpmjgqn3u2/kernel.ttadapter.mlir:80:17: note: Registered dialects: acc, affine, amdgpu, amx, annotation, arith, arm_neon, arm_sme, arm_sve, async, bufferization, builtin, cf, complex, dlti, emitc, func, gpu, hacc, hfusion, hivm, index, irdl, linalg, llvm, math, mathExt, memref, memref_ext, ml_program, mpi, nvgpu, nvvm, omp, pdl, pdl_interp, ptr, quant, rocdl, scf, scope, shape, shard, smt, sparse_tensor, spirv, symbol, tensor, tosa, transform, ub, vector, wasmssa, x86vector, xegpu, xevm ; for more info on dialect registration see https://mlir.llvm.org/getting_started/Faq/#registered-loaded-dependent-whats-up-with-dialects-management\n\n\n[INFO]: The compiled kernel cache is in /tmp/ascend-smoke-cache-bs0qlv2f/AURW5O5DCLORBCSZYOWVXEVY64L3DVBITSOUURDLVVHCKYCW4TYQ\n\n///------------------[ERROR][Triton][END]------------------\n\n"
+    },
+    "attention_dkdv": {
+      "file": "attention_dkdv/tmp/scripts/frozen_source.py",
+      "sha256": "bd0883431b1edcc572dc8605d971881c59466c8abef94dd78656dd6dc0a0075a",
+      "status": "PASS"
+    },
+    "sum": {
+      "file": "sum/tmp/scripts/tutorial.py",
+      "sha256": "cfd6aa53df0a5fef7354b6b0e340e25594fac593028c2692aec4216bf769870e",
+      "status": "PASS"
+    }
+  }
+}

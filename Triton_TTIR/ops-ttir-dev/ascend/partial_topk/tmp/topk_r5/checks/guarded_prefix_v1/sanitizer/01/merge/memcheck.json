@@ -1,0 +1,112 @@
+{
+  "index": 1,
+  "shape": [
+    1,
+    65537,
+    8
+  ],
+  "stage": 1,
+  "name": "partial_select",
+  "mode": "memcheck",
+  "ttir": "94c9b88f05d52050cdaa246c2f570b3811fecd7f6082db0bca6ed529d979ad11",
+  "device": "14",
+  "command": [
+    "mssanitizer",
+    "-t",
+    "memcheck",
+    "--kernel-name=partial_select",
+    "--log-file=/root/ops-ttir-dev/ascend_ttir/topk_r5/checks/guarded_prefix_v1/sanitizer/01/merge/memcheck.report",
+    "/usr/local/python3.12.13/bin/python",
+    "/root/ops-ttir-dev/ascend_ttir/topk_r5/checks/tool_replay.py",
+    "/root/ops-ttir-dev/ascend_ttir/topk_r5/results/guarded_prefix_v1/export",
+    "1",
+    "1",
+    "mixed_zero"
+  ],
+  "exit_code": 0,
+  "target_checked": true,
+  "clean": false,
+  "numerical_output": true,
+  "checks": [
+    {
+      "index": 1,
+      "shape": [
+        1,
+        65537,
+        8
+      ],
+      "distribution": "mixed_zero",
+      "stages": [
+        {
+          "file": "topk_r5/ir/guarded_prefix_v1/623d623fed5f74aaf2f7/candidate.ttir",
+          "ttir": "623d623fed5f74aaf2f773af6ad5a73def6b4bc2e98bdb3c5c9267b2a38b996c",
+          "npubin": null,
+          "abi": [
+            "*fp32",
+            "*i32",
+            "*fp32",
+            "*i32"
+          ],
+          "options": {},
+          "grid": [
+            1,
+            65,
+            1
+          ],
+          "name": "partial_select",
+          "runtime_indices": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "file": "topk_r5/ir/guarded_prefix_v1/94c9b88f05d52050cdaa/candidate.ttir",
+          "ttir": "94c9b88f05d52050cdaa246c2f570b3811fecd7f6082db0bca6ed529d979ad11",
+          "npubin": null,
+          "abi": [
+            "*fp32",
+            "*i32",
+            "*fp32",
+            "*i32"
+          ],
+          "options": {},
+          "grid": [
+            1,
+            1,
+            1
+          ],
+          "name": "partial_select",
+          "runtime_indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "compiled_npubin": "6dc796596ce5c95eedf7a0e854ca031cf3df83b075ea00b00cfe3d4072b1c247"
+        }
+      ],
+      "selected_stage": 1,
+      "device": "14",
+      "seed": 1720,
+      "input_bits_unchanged": true,
+      "errors": {
+        "local_bits": 0,
+        "final_bits": 0,
+        "local_value": 0,
+        "final_value": 0,
+        "local_ids": 0,
+        "final_ids": 0,
+        "sign_zero_bits": 0
+      },
+      "counts": {
+        "local": 520,
+        "final": 8
+      },
+      "guards": true,
+      "passed": true
+    }
+  ],
+  "passed": false
+}

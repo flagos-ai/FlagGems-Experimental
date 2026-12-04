@@ -1,0 +1,250 @@
+{
+  "shape": [
+    2944,
+    2944,
+    2944
+  ],
+  "device": "9",
+  "configs": [
+    {
+      "index": 3,
+      "config": [
+        128,
+        64,
+        32,
+        8,
+        4,
+        4
+      ],
+      "us": [
+        946359.7412109375,
+        946346.435546875,
+        946346.8627929688
+      ]
+    },
+    {
+      "index": 12,
+      "config": [
+        128,
+        128,
+        128,
+        8,
+        4,
+        4
+      ],
+      "error": "Traceback (most recent call last):\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/compiler/compiler.py\", line 330, in compile\n    next_module = compile_ir(module, metadata)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py\", line 1133, in <lambda>\n    stages[\"npubin\"] = (lambda src, metadata: _compile_linalg_to_npu_bin(src, metadata, options))\n                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py\", line 654, in _compile_linalg_to_npu_bin\n    return linalg_to_bin_enable_npu_compile_A2_A3(linalg, metadata, opt)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py\", line 838, in linalg_to_bin_enable_npu_compile_A2_A3\n    ret = subprocess.run(cmd_list, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['/usr/local/Ascend/cann-9.0.1/tools/bishengir/bin/bishengir-compile', '/tmp/tmplex9akui/kernel.mlir', '--target=Ascend910_9382', '--enable-auto-multi-buffer=True', '--enable-auto-bind-sub-block=True', '--link-aicore-bitcode=/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/lib/libdevice.10.bc', '--enable-hfusion-compile=true', '--enable-hivm-compile=true', '--enable-triton-kernel-compile=true', '-o', '/tmp/tmplex9akui/kernel']' returned non-zero exit status 1.\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/root/ops-ttir-dev/ascend_ttir/tune_mm.py\", line 43, in main\n    launch()\n  File \"/root/ops-ttir-dev/ascend_ttir/tune_mm.py\", line 41, in launch\n    return mod.matmul_kernel[grid](*args,num_stages=cfg.num_stages,num_warps=cfg.num_warps)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/runtime/jit.py\", line 420, in <lambda>\n    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/runtime/jit.py\", line 736, in run\n    kernel = self._do_compile(key, signature, device, constexprs, options, attrs, warmup)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/runtime/jit.py\", line 864, in _do_compile\n    kernel = self.compile(src, target=target, options=options.__dict__)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/compiler/compiler.py\", line 351, in compile\n    raise MLIRCompilationError(stage_name, error_detail) from e\ntriton.compiler.errors.MLIRCompilationError: \n///------------------[ERROR][Triton][BEG]------------------\n[ConvertLinalgIRToBinary] encounters error:\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 3145728 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 3145728 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 3145728 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 3145728 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 3145728 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\n[ERROR] Failed to run BiShengIR pipeline\n\n\n[INFO]: The compiled kernel cache is in /tmp/asc-ttir-mm-9/3XPMRSJ4UJNTEQF3L2WSGMZG25C6W52JPZRVZZL6KGO3AMO76HHQ\n\n///------------------[ERROR][Triton][END]------------------\n\n"
+    },
+    {
+      "index": 8,
+      "config": [
+        128,
+        256,
+        128,
+        8,
+        8,
+        3
+      ],
+      "error": "Traceback (most recent call last):\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/compiler/compiler.py\", line 330, in compile\n    next_module = compile_ir(module, metadata)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py\", line 1133, in <lambda>\n    stages[\"npubin\"] = (lambda src, metadata: _compile_linalg_to_npu_bin(src, metadata, options))\n                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py\", line 654, in _compile_linalg_to_npu_bin\n    return linalg_to_bin_enable_npu_compile_A2_A3(linalg, metadata, opt)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py\", line 838, in linalg_to_bin_enable_npu_compile_A2_A3\n    ret = subprocess.run(cmd_list, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['/usr/local/Ascend/cann-9.0.1/tools/bishengir/bin/bishengir-compile', '/tmp/tmp7wxj6cnd/kernel.mlir', '--target=Ascend910_9382', '--enable-auto-multi-buffer=True', '--enable-auto-bind-sub-block=True', '--link-aicore-bitcode=/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/lib/libdevice.10.bc', '--enable-hfusion-compile=true', '--enable-hivm-compile=true', '--enable-triton-kernel-compile=true', '-o', '/tmp/tmp7wxj6cnd/kernel']' returned non-zero exit status 1.\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/root/ops-ttir-dev/ascend_ttir/tune_mm.py\", line 43, in main\n    launch()\n  File \"/root/ops-ttir-dev/ascend_ttir/tune_mm.py\", line 41, in launch\n    return mod.matmul_kernel[grid](*args,num_stages=cfg.num_stages,num_warps=cfg.num_warps)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/runtime/jit.py\", line 420, in <lambda>\n    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/runtime/jit.py\", line 736, in run\n    kernel = self._do_compile(key, signature, device, constexprs, options, attrs, warmup)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/runtime/jit.py\", line 864, in _do_compile\n    kernel = self.compile(src, target=target, options=options.__dict__)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/compiler/compiler.py\", line 351, in compile\n    raise MLIRCompilationError(stage_name, error_detail) from e\ntriton.compiler.errors.MLIRCompilationError: \n///------------------[ERROR][Triton][BEG]------------------\n[ConvertLinalgIRToBinary] encounters error:\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 5505024 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 5505024 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 5505024 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 5505024 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 5505024 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\n[ERROR] Failed to run BiShengIR pipeline\n\n\n[INFO]: The compiled kernel cache is in /tmp/asc-ttir-mm-9/HLER6XW2B7Q7IVE6CR46YORXSYNBVVRMKDNYUCJAS52TUHCV4WWA\n\n///------------------[ERROR][Triton][END]------------------\n\n"
+    },
+    {
+      "index": 2,
+      "config": [
+        128,
+        128,
+        32,
+        8,
+        4,
+        4
+      ],
+      "us": [
+        643883.7280273438,
+        643902.587890625,
+        643898.4985351562
+      ]
+    },
+    {
+      "index": 11,
+      "config": [
+        64,
+        256,
+        128,
+        8,
+        4,
+        4
+      ],
+      "error": "Traceback (most recent call last):\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/compiler/compiler.py\", line 330, in compile\n    next_module = compile_ir(module, metadata)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py\", line 1133, in <lambda>\n    stages[\"npubin\"] = (lambda src, metadata: _compile_linalg_to_npu_bin(src, metadata, options))\n                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py\", line 654, in _compile_linalg_to_npu_bin\n    return linalg_to_bin_enable_npu_compile_A2_A3(linalg, metadata, opt)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py\", line 838, in linalg_to_bin_enable_npu_compile_A2_A3\n    ret = subprocess.run(cmd_list, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['/usr/local/Ascend/cann-9.0.1/tools/bishengir/bin/bishengir-compile', '/tmp/tmp9bfn5o_w/kernel.mlir', '--target=Ascend910_9382', '--enable-auto-multi-buffer=True', '--enable-auto-bind-sub-block=True', '--link-aicore-bitcode=/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/lib/libdevice.10.bc', '--enable-hfusion-compile=true', '--enable-hivm-compile=true', '--enable-triton-kernel-compile=true', '-o', '/tmp/tmp9bfn5o_w/kernel']' returned non-zero exit status 1.\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/root/ops-ttir-dev/ascend_ttir/tune_mm.py\", line 43, in main\n    launch()\n  File \"/root/ops-ttir-dev/ascend_ttir/tune_mm.py\", line 41, in launch\n    return mod.matmul_kernel[grid](*args,num_stages=cfg.num_stages,num_warps=cfg.num_warps)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/runtime/jit.py\", line 420, in <lambda>\n    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/runtime/jit.py\", line 736, in run\n    kernel = self._do_compile(key, signature, device, constexprs, options, attrs, warmup)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/runtime/jit.py\", line 864, in _do_compile\n    kernel = self.compile(src, target=target, options=options.__dict__)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/compiler/compiler.py\", line 351, in compile\n    raise MLIRCompilationError(stage_name, error_detail) from e\ntriton.compiler.errors.MLIRCompilationError: \n///------------------[ERROR][Triton][BEG]------------------\n[ConvertLinalgIRToBinary] encounters error:\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 4849664 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 4849664 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 4849664 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 4849664 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 4849664 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\n[ERROR] Failed to run BiShengIR pipeline\n\n\n[INFO]: The compiled kernel cache is in /tmp/asc-ttir-mm-9/QPIT75GWUWOH3XIDK6DBJZVPIQC2KJBMUXDFOU5J2TQVFMRA4RCA\n\n///------------------[ERROR][Triton][END]------------------\n\n"
+    },
+    {
+      "index": 5,
+      "config": [
+        128,
+        32,
+        32,
+        8,
+        4,
+        4
+      ],
+      "us": [
+        1561982.0556640625,
+        1562033.0810546875,
+        1562003.0517578125
+      ]
+    },
+    {
+      "index": 0,
+      "config": [
+        128,
+        256,
+        64,
+        8,
+        8,
+        3
+      ],
+      "error": "Traceback (most recent call last):\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/compiler/compiler.py\", line 330, in compile\n    next_module = compile_ir(module, metadata)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py\", line 1133, in <lambda>\n    stages[\"npubin\"] = (lambda src, metadata: _compile_linalg_to_npu_bin(src, metadata, options))\n                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py\", line 654, in _compile_linalg_to_npu_bin\n    return linalg_to_bin_enable_npu_compile_A2_A3(linalg, metadata, opt)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py\", line 838, in linalg_to_bin_enable_npu_compile_A2_A3\n    ret = subprocess.run(cmd_list, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['/usr/local/Ascend/cann-9.0.1/tools/bishengir/bin/bishengir-compile', '/tmp/tmpswbc1hnz/kernel.mlir', '--target=Ascend910_9382', '--enable-auto-multi-buffer=True', '--enable-auto-bind-sub-block=True', '--link-aicore-bitcode=/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/lib/libdevice.10.bc', '--enable-hfusion-compile=true', '--enable-hivm-compile=true', '--enable-triton-kernel-compile=true', '-o', '/tmp/tmpswbc1hnz/kernel']' returned non-zero exit status 1.\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/root/ops-ttir-dev/ascend_ttir/tune_mm.py\", line 43, in main\n    launch()\n  File \"/root/ops-ttir-dev/ascend_ttir/tune_mm.py\", line 41, in launch\n    return mod.matmul_kernel[grid](*args,num_stages=cfg.num_stages,num_warps=cfg.num_warps)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/runtime/jit.py\", line 420, in <lambda>\n    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/runtime/jit.py\", line 736, in run\n    kernel = self._do_compile(key, signature, device, constexprs, options, attrs, warmup)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/runtime/jit.py\", line 864, in _do_compile\n    kernel = self.compile(src, target=target, options=options.__dict__)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/compiler/compiler.py\", line 351, in compile\n    raise MLIRCompilationError(stage_name, error_detail) from e\ntriton.compiler.errors.MLIRCompilationError: \n///------------------[ERROR][Triton][BEG]------------------\n[ConvertLinalgIRToBinary] encounters error:\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 2752512 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 2752512 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 2752512 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 2752512 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 2752512 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\n[ERROR] Failed to run BiShengIR pipeline\n\n\n[INFO]: The compiled kernel cache is in /tmp/asc-ttir-mm-9/UFXW247G3Z7Q76JL35VHI6KT63SIWKJAOX4UZALHWN2VQXGSCTFA\n\n///------------------[ERROR][Triton][END]------------------\n\n"
+    },
+    {
+      "index": 9,
+      "config": [
+        256,
+        128,
+        128,
+        8,
+        8,
+        3
+      ],
+      "error": "Traceback (most recent call last):\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/compiler/compiler.py\", line 330, in compile\n    next_module = compile_ir(module, metadata)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py\", line 1133, in <lambda>\n    stages[\"npubin\"] = (lambda src, metadata: _compile_linalg_to_npu_bin(src, metadata, options))\n                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py\", line 654, in _compile_linalg_to_npu_bin\n    return linalg_to_bin_enable_npu_compile_A2_A3(linalg, metadata, opt)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py\", line 838, in linalg_to_bin_enable_npu_compile_A2_A3\n    ret = subprocess.run(cmd_list, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['/usr/local/Ascend/cann-9.0.1/tools/bishengir/bin/bishengir-compile', '/tmp/tmprep_ca78/kernel.mlir', '--target=Ascend910_9382', '--enable-auto-multi-buffer=True', '--enable-auto-bind-sub-block=True', '--link-aicore-bitcode=/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/lib/libdevice.10.bc', '--enable-hfusion-compile=true', '--enable-hivm-compile=true', '--enable-triton-kernel-compile=true', '-o', '/tmp/tmprep_ca78/kernel']' returned non-zero exit status 1.\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/root/ops-ttir-dev/ascend_ttir/tune_mm.py\", line 43, in main\n    launch()\n  File \"/root/ops-ttir-dev/ascend_ttir/tune_mm.py\", line 41, in launch\n    return mod.matmul_kernel[grid](*args,num_stages=cfg.num_stages,num_warps=cfg.num_warps)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/runtime/jit.py\", line 420, in <lambda>\n    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/runtime/jit.py\", line 736, in run\n    kernel = self._do_compile(key, signature, device, constexprs, options, attrs, warmup)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/runtime/jit.py\", line 864, in _do_compile\n    kernel = self.compile(src, target=target, options=options.__dict__)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/compiler/compiler.py\", line 351, in compile\n    raise MLIRCompilationError(stage_name, error_detail) from e\ntriton.compiler.errors.MLIRCompilationError: \n///------------------[ERROR][Triton][BEG]------------------\n[ConvertLinalgIRToBinary] encounters error:\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 5505024 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 5505024 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 5505024 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 5505024 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 5505024 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\n[ERROR] Failed to run BiShengIR pipeline\n\n\n[INFO]: The compiled kernel cache is in /tmp/asc-ttir-mm-9/ROSEM7CFFZH5IWMGWCKG5NES7D7CFBTEEAI54ZN4H2UUXAALNS3Q\n\n///------------------[ERROR][Triton][END]------------------\n\n"
+    },
+    {
+      "index": 6,
+      "config": [
+        64,
+        32,
+        32,
+        8,
+        2,
+        5
+      ],
+      "us": [
+        1867384.27734375,
+        1867274.5361328125,
+        1867391.9677734375
+      ]
+    },
+    {
+      "index": 1,
+      "config": [
+        64,
+        256,
+        32,
+        8,
+        4,
+        4
+      ],
+      "us": [
+        808232.8491210938,
+        808233.154296875,
+        808235.7177734375
+      ]
+    },
+    {
+      "index": 10,
+      "config": [
+        256,
+        64,
+        128,
+        8,
+        4,
+        4
+      ],
+      "error": "Traceback (most recent call last):\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/compiler/compiler.py\", line 330, in compile\n    next_module = compile_ir(module, metadata)\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py\", line 1133, in <lambda>\n    stages[\"npubin\"] = (lambda src, metadata: _compile_linalg_to_npu_bin(src, metadata, options))\n                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py\", line 654, in _compile_linalg_to_npu_bin\n    return linalg_to_bin_enable_npu_compile_A2_A3(linalg, metadata, opt)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/compiler.py\", line 838, in linalg_to_bin_enable_npu_compile_A2_A3\n    ret = subprocess.run(cmd_list, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['/usr/local/Ascend/cann-9.0.1/tools/bishengir/bin/bishengir-compile', '/tmp/tmptiiqopkp/kernel.mlir', '--target=Ascend910_9382', '--enable-auto-multi-buffer=True', '--enable-auto-bind-sub-block=True', '--link-aicore-bitcode=/usr/local/python3.12.13/lib/python3.12/site-packages/triton/backends/ascend/lib/libdevice.10.bc', '--enable-hfusion-compile=true', '--enable-hivm-compile=true', '--enable-triton-kernel-compile=true', '-o', '/tmp/tmptiiqopkp/kernel']' returned non-zero exit status 1.\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/root/ops-ttir-dev/ascend_ttir/tune_mm.py\", line 43, in main\n    launch()\n  File \"/root/ops-ttir-dev/ascend_ttir/tune_mm.py\", line 41, in launch\n    return mod.matmul_kernel[grid](*args,num_stages=cfg.num_stages,num_warps=cfg.num_warps)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/runtime/jit.py\", line 420, in <lambda>\n    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/runtime/jit.py\", line 736, in run\n    kernel = self._do_compile(key, signature, device, constexprs, options, attrs, warmup)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/runtime/jit.py\", line 864, in _do_compile\n    kernel = self.compile(src, target=target, options=options.__dict__)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/python3.12.13/lib/python3.12/site-packages/triton/spec/ascend/compiler/compiler.py\", line 351, in compile\n    raise MLIRCompilationError(stage_name, error_detail) from e\ntriton.compiler.errors.MLIRCompilationError: \n///------------------[ERROR][Triton][BEG]------------------\n[ConvertLinalgIRToBinary] encounters error:\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 4325376 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 4325376 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 4325376 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 4325376 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: Failed to run BiShengHIR pipeline\n\nloc(\"/root/ops-ttir-dev/mm/tmp/scripts/tutorial.py\":52:0): error: ub overflow, requires 4325376 bits while 1572864 bits available! (possible reason: tiling basic block is too large or block number is more than what user expect due to multi-buffer feature is enabled and some ops need extra local buffer.)\n[ERROR] Failed to run BiShengIR pipeline\n\n\n[INFO]: The compiled kernel cache is in /tmp/asc-ttir-mm-9/BLLF4ZEPAUQXHS4RDDOEXGTGXCVDUFXPPIIBD7Q3YWUMK6EK34HA\n\n///------------------[ERROR][Triton][END]------------------\n\n"
+    },
+    {
+      "index": 15,
+      "config": [
+        128,
+        32,
+        64,
+        8,
+        4,
+        4
+      ],
+      "us": [
+        1557660.15625,
+        1557672.119140625,
+        1557731.8115234375
+      ]
+    },
+    {
+      "index": 13,
+      "config": [
+        128,
+        64,
+        64,
+        8,
+        4,
+        4
+      ],
+      "us": [
+        943792.3583984375,
+        943797.4243164062,
+        943799.8046875
+      ]
+    },
+    {
+      "index": 4,
+      "config": [
+        64,
+        128,
+        32,
+        8,
+        4,
+        4
+      ],
+      "us": [
+        944215.7592773438,
+        944103.4545898438,
+        944131.1645507812
+      ]
+    },
+    {
+      "index": 7,
+      "config": [
+        32,
+        64,
+        32,
+        8,
+        2,
+        5
+      ],
+      "us": [
+        1863366.0888671875,
+        1863380.126953125,
+        1863340.33203125
+      ]
+    },
+    {
+      "index": 14,
+      "config": [
+        64,
+        128,
+        64,
+        8,
+        4,
+        4
+      ],
+      "us": [
+        942917.3583984375,
+        942782.5317382812,
+        942820.068359375
+      ]
+    }
+  ],
+  "selected": [
+    128,
+    128,
+    32,
+    8,
+    4,
+    4
+  ]
+}

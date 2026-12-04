@@ -1,0 +1,12 @@
+## 顶层文件与复现
+
+FP32，连续向量；16 个测试长度共用这一对 IR。
+
+| 文件 | 冻结来源 | SHA256 |
+|---|---|---|
+| [original_triton.py](original_triton.py) | [tutorial.py](tmp/scripts/tutorial.py) | `d242385643cf673e6e05c3bfba34e1a9bc46b0cc039a23f576e62f4b0f041f35` |
+| [baseline.ttir](baseline.ttir) | [ir/baseline.ttir](tmp/ir/baseline.ttir) | `3bc8ae6c4c5adf3f1652dfab4915478440c5075dfc9986f4647cb543e2f20a90` |
+| [optimized.ttir](optimized.ttir) | [ir/optimized.ttir](tmp/ir/optimized.ttir) | `ddd8ec671f57abe0e0538e70b6e38dcdfc3f494ec33b73b87073cb3fe6e25c0e` |
+
+完整配置、阶段及选择依据见 [baseline.json](tmp/manifests/baseline.json)、[results/selection.json](tmp/results/selection.json)。
+精度、计时与复现命令见[实验说明](tmp/history/README.md)。在 H100 目录用 `./replay.sh <原命令及参数>` 执行其中的历史命令。

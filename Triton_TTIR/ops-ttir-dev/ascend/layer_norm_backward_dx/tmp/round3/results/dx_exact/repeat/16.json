@@ -1,0 +1,95 @@
+{
+  "op": "layer_norm_backward_dx",
+  "index": 16,
+  "shape": [
+    4096,
+    9216
+  ],
+  "device": "11",
+  "status": "MEASURED",
+  "seed": 139,
+  "stages": [
+    {
+      "grid": [
+        4096,
+        1,
+        1
+      ],
+      "abi": [
+        "*fp16",
+        "*fp16",
+        "*fp16",
+        "*fp16",
+        "*fp32",
+        "*fp32",
+        "i32",
+        "i32"
+      ],
+      "options": {},
+      "parent": {
+        "file": "h100_port/ir/layer_norm_backward_dx/3bd56d7045a3b475d35f/candidate.ttir",
+        "ttir": "3bd56d7045a3b475d35f25fd0e91dbb10557a4d1f85f16a8322449e088bbbe8b",
+        "npubin": "ce9518f99f5f0b03015bf432d06d4588d694801c2c12efa7ee69c62c1a409ada"
+      },
+      "candidate": {
+        "file": "round3/ir/dx_exact/layer_norm_backward_dx/587802831188217039f6/candidate.ttir",
+        "ttir": "587802831188217039f626bccd7de35fade33b81d65e2c8174bd3cd19eb63fe8",
+        "npubin": "e0cc413ec248f49210844787b443f2caaebf32963a24c46ec0ace5cb3cedb4d0"
+      }
+    }
+  ],
+  "accuracy": {
+    "parent": {
+      "max_checked_abs_error": 0.0039057496963632587,
+      "guards": true
+    },
+    "candidate": {
+      "max_checked_abs_error": 0.0039057496963632587,
+      "guards": true
+    }
+  },
+  "rounds": 3,
+  "rep_ms": 10,
+  "launches_per_graph": 16,
+  "raw": [
+    {
+      "order": [
+        "control",
+        "candidate",
+        "parent"
+      ],
+      "us": {
+        "control": 449.3768811225891,
+        "candidate": 431.9831132888794,
+        "parent": 450.1500129699707
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "parent",
+        "control"
+      ],
+      "us": {
+        "candidate": 432.04501271247864,
+        "parent": 449.34186339378357,
+        "control": 449.19875264167786
+      }
+    },
+    {
+      "order": [
+        "parent",
+        "candidate",
+        "control"
+      ],
+      "us": {
+        "parent": 449.19875264167786,
+        "candidate": 432.03437328338623,
+        "control": 449.31313395500183
+      }
+    }
+  ],
+  "increment": 1.0400348347333332,
+  "aa": 1.0003185911609596,
+  "total": null
+}

@@ -1,0 +1,21 @@
+--- baseline/44756cf7531dcfdf1dc35303dbe38d28c0bbf6ab8d2332c31cdb5f7b67a1dfd0.ttir
++++ optimized/ab25cbfec619f578a810c32a60047e7728eec1833207759afa47b79d4576e68e.ttir
+@@ -28,15 +28,15 @@
+     %DX_5 = tt.addptr %DX, %X_2 : !tt.ptr<f16>, i32 loc(#loc55)
+     %x = tt.splat %X_3 : !tt.ptr<f16> -> tensor<4096x!tt.ptr<f16>> loc(#loc56)
+     %x_6 = tt.addptr %x, %cols : tensor<4096x!tt.ptr<f16>>, tensor<4096xi32> loc(#loc56)
+-    %x_7 = tt.load %x_6, %mask_1, %cst : tensor<4096x!tt.ptr<f16>> loc(#loc57)
++    %x_7 = tt.load %x_6, %mask_1, %cst evictionPolicy = evict_first : tensor<4096x!tt.ptr<f16>> loc(#loc57)
+     %x_8 = arith.extf %x_7 : tensor<4096xf16> to tensor<4096xf32> loc(#loc58)
+     %dy = tt.splat %DY_4 : !tt.ptr<f16> -> tensor<4096x!tt.ptr<f16>> loc(#loc59)
+     %dy_9 = tt.addptr %dy, %cols : tensor<4096x!tt.ptr<f16>>, tensor<4096xi32> loc(#loc59)
+-    %dy_10 = tt.load %dy_9, %mask_1, %cst : tensor<4096x!tt.ptr<f16>> loc(#loc60)
++    %dy_10 = tt.load %dy_9, %mask_1, %cst evictionPolicy = evict_first : tensor<4096x!tt.ptr<f16>> loc(#loc60)
+     %dy_11 = arith.extf %dy_10 : tensor<4096xf16> to tensor<4096xf32> loc(#loc61)
+     %w = tt.splat %W : !tt.ptr<f16> -> tensor<4096x!tt.ptr<f16>> loc(#loc62)
+     %w_12 = tt.addptr %w, %cols : tensor<4096x!tt.ptr<f16>>, tensor<4096xi32> loc(#loc62)
+-    %w_13 = tt.load %w_12, %mask_1 : tensor<4096x!tt.ptr<f16>> loc(#loc63)
++    %w_13 = tt.load %w_12, %mask_1 evictionPolicy = evict_last : tensor<4096x!tt.ptr<f16>> loc(#loc63)
+     %w_14 = arith.extf %w_13 : tensor<4096xf16> to tensor<4096xf32> loc(#loc64)
+     %mean = tt.addptr %Mean, %row : !tt.ptr<f32>, i32 loc(#loc65)
+     %mean_15 = tt.load %mean : !tt.ptr<f32> loc(#loc66)

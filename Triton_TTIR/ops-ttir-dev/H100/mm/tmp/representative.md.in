@@ -1,0 +1,16 @@
+## TTIR 配置与复现
+
+**[按 shape 查全部基线和优化 TTIR](ttir/README.md)**。31 个方阵 shape 通过 autotune 选出 6 个配置族，每组分别列出原教程和 host descriptor 实验的基线。
+
+### 顶层代表样例
+
+以 M=N=K=1024 所在配置族为例。源码是原教程；此处的 baseline 在原始 TTIR 上增加与候选匹配的 host descriptor ABI，优化采用该组实际选中的 host_pid。31 点表使用 host_pid 对照，部署研究入口另按族选择；racecheck 限制见下文。
+
+| 文件 | 冻结来源 | SHA256 |
+|---|---|---|
+| [original_triton.py](original_triton.py) | [tutorial.py](tmp/scripts/tutorial.py) | `50ccd205e79d5275b8da09b3bc72cf86b0dc95bc2ef4531548509226b0fcc7b3` |
+| [baseline.ttir](baseline.ttir) | [host_allshape_v1/ir/bm64_bn128_bk64_g8_w4_s4/baseline.ttir](tmp/host_allshape_v1/ir/bm64_bn128_bk64_g8_w4_s4/baseline.ttir) | `c04f7641371d9b35646121d3b9d7fb8e48b62bec92f6e987827c0e98e3378e42` |
+| [optimized.ttir](optimized.ttir) | [host_allshape_v1/ir/bm64_bn128_bk64_g8_w4_s4/host_pid.ttir](tmp/host_allshape_v1/ir/bm64_bn128_bk64_g8_w4_s4/host_pid.ttir) | `d6bd9d4b3ef69e4e7936ecd1563ce1aecc46f265fefa66a3cbf9bf0e6c505113` |
+
+完整配置、阶段及选择依据见 [baseline.json](tmp/manifests/baseline.json)、[host_allshape_v1/inputs_v4.json](tmp/host_allshape_v1/inputs_v4.json)、[host_allshape_v1/results/selection.json](tmp/host_allshape_v1/results/selection.json)、[host_allshape_v1/make_inputs.py](tmp/host_allshape_v1/make_inputs.py)。
+精度、计时与复现命令见[实验说明](tmp/history/README.md)。在 H100 目录用 `./replay.sh <原命令及参数>` 执行其中的历史命令。

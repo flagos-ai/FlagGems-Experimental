@@ -1,0 +1,139 @@
+{
+  "op": "layer_norm",
+  "index": 2,
+  "shape": [
+    4096,
+    2048
+  ],
+  "device": "9",
+  "status": "MEASURED",
+  "seed": 44,
+  "stages": [
+    {
+      "grid": [
+        4096,
+        1,
+        1
+      ],
+      "abi": [
+        "*fp16",
+        "*fp16",
+        "*fp16",
+        "*fp16",
+        "*fp32",
+        "*fp32",
+        "i32",
+        "i32",
+        "fp32"
+      ],
+      "options": {},
+      "original": {
+        "file": "ir/layer_norm/8c92f7d44f48dc73c267/baseline.ttir",
+        "ttir": "f5c3d58e8f2f6fdc11315e6acbd124fb167dddfdf5ebeba6b3149c992dd011e1",
+        "npubin": "2764ae2f7b2ba78baf26b0b5e21235e76feda7b7bb734b4fac10fc4bcd34dbe7"
+      },
+      "parent": {
+        "file": "h100_port/ir/layer_norm/00d4462fb701d683decc/candidate.ttir",
+        "ttir": "00d4462fb701d683decc50aa03476eb97f0dffa78f1380ae443d4c3d65139a72",
+        "npubin": "dc4f5161d547f3b1383d0d33917247cd21a9eb13059758469fa388e787e0dfa3"
+      },
+      "candidate": {
+        "file": "round3/ir/ln_reuse/layer_norm/347dfa74027c6b07c26d/candidate.ttir",
+        "ttir": "347dfa74027c6b07c26dc0d427e9dac0ec6f4434e278d611dce90db5407c805c",
+        "npubin": "c7a5caf79a9cc1acede7b808205d806bc8fe3d88d90e5c9c8b2e7018c4b1d6c2"
+      }
+    }
+  ],
+  "accuracy": {
+    "original": {
+      "max_checked_abs_error": 0.0039051363803395134,
+      "guards": true
+    },
+    "parent": {
+      "max_checked_abs_error": 0.0039051363803395134,
+      "guards": true
+    },
+    "candidate": {
+      "max_checked_abs_error": 0.0039051363803395134,
+      "guards": true
+    }
+  },
+  "rounds": 5,
+  "rep_ms": 10,
+  "launches_per_graph": 16,
+  "raw": [
+    {
+      "order": [
+        "parent",
+        "original",
+        "candidate",
+        "control"
+      ],
+      "us": {
+        "parent": 318.5249865055084,
+        "original": 337.0787501335144,
+        "candidate": 325.4943788051605,
+        "control": 318.48499178886414
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "original",
+        "control",
+        "parent"
+      ],
+      "us": {
+        "candidate": 325.4525065422058,
+        "original": 337.1862471103668,
+        "control": 318.51813197135925,
+        "parent": 318.48499178886414
+      }
+    },
+    {
+      "order": [
+        "parent",
+        "control",
+        "original",
+        "candidate"
+      ],
+      "us": {
+        "parent": 318.62688064575195,
+        "control": 318.4756338596344,
+        "original": 337.1056318283081,
+        "candidate": 325.47563314437866
+      }
+    },
+    {
+      "order": [
+        "parent",
+        "control",
+        "candidate",
+        "original"
+      ],
+      "us": {
+        "parent": 318.5337483882904,
+        "control": 318.493127822876,
+        "candidate": 325.4281282424927,
+        "original": 337.0593786239624
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "parent",
+        "control",
+        "original"
+      ],
+      "us": {
+        "candidate": 325.4268765449524,
+        "parent": 318.6599910259247,
+        "control": 318.52999329566956,
+        "original": 337.07374334335327
+      }
+    }
+  ],
+  "increment": 0.9788144316490524,
+  "aa": 1.0001275398489509,
+  "total": 1.0357413799608701
+}

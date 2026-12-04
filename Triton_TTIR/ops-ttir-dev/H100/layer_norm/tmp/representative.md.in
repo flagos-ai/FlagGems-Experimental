@@ -1,0 +1,12 @@
+## 顶层文件与复现
+
+前向 FP16，M=4096，BLOCK_SIZE=8192；与报告中的 abl_final 内容一致。
+
+| 文件 | 冻结来源 | SHA256 |
+|---|---|---|
+| [original_triton.py](original_triton.py) | [tutorial.py](tmp/scripts/tutorial.py) | `d2e4ec99aead9bb63073ee62a983a8107c91188648c04a68582d95ac8cb585bc` |
+| [baseline.ttir](baseline.ttir) | [ir/baseline.ttir](tmp/ir/baseline.ttir) | `154556db12bcd0f2159d2649f28f3dcf4f7fb10a8ba083d6a7dfbac2bd8c8c78` |
+| [optimized.ttir](optimized.ttir) | [ir/optimized.ttir](tmp/ir/optimized.ttir) | `6516d6ee0fce3d559cb288ab700f3000e9448f4756ef895a904ae434c166d9db` |
+
+完整配置、阶段及选择依据见 [results/ablation/full.json](tmp/results/ablation/full.json)。
+精度、计时与复现命令见[实验说明](tmp/history/README.md)。在 H100 目录用 `./replay.sh <原命令及参数>` 执行其中的历史命令。

@@ -1,0 +1,17 @@
+## TTIR 配置与复现
+
+**[按 shape 查全部基线和优化 TTIR](ttir/README.md)**。30 个输入长度共用 39 份阶段基线，索引逐 shape 列出优化前后的完整启动序列。
+
+### 顶层代表样例
+
+n=1024。顶层 baseline 展示原两阶段的 stage1，完整基线还要执行 stage2；优化版在一个 CTA 中直接生成最终值。报告计时包含完整启动序列。
+
+| 文件 | 冻结来源 | SHA256 |
+|---|---|---|
+| [original_triton.py](original_triton.py) | [tutorial.py](tmp/scripts/tutorial.py) | `cfd6aa53df0a5fef7354b6b0e340e25594fac593028c2692aec4216bf769870e` |
+| [baseline.ttir](baseline.ttir) | [ir/s1_a285dc1e753ed1f1/baseline.ttir](tmp/ir/s1_a285dc1e753ed1f1/baseline.ttir) | `a285dc1e753ed1f11b218cf1e4caf337835100f7371332a1d52502507c71cf6c` |
+| [optimized.ttir](optimized.ttir) | [ir/launch_v2/n1024/r2_single16384.ttir](tmp/ir/launch_v2/n1024/r2_single16384.ttir) | `8d7ab433d955671a39ac758fd1edfc8d29b4576315126283cf91f6120d77996c` |
+
+完整配置、阶段及选择依据见 [ablation/manifest.json](tmp/ablation/manifest.json)、[round2_manifest.json](tmp/manifests/round2_manifest.json)。
+精度、计时与复现命令见[实验说明](tmp/history/README.md)。在 H100 目录用 `./replay.sh <原命令及参数>` 执行其中的历史命令。
+单独导入冻结 Python 实现时，将本目录的 `tmp/scripts` 加入 `PYTHONPATH`，供 `frozen_extension` 导入使用。

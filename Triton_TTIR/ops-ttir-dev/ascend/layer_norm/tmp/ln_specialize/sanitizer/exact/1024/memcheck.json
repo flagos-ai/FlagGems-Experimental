@@ -1,0 +1,41 @@
+{
+  "passed": false,
+  "target_checked": true,
+  "numeric": true,
+  "command": [
+    "mssanitizer",
+    "-t",
+    "memcheck",
+    "--kernel-name=_layer_norm_fwd_fused",
+    "--log-file=/root/ops-ttir-dev/ascend_ttir/ln_specialize/sanitizer/exact/1024/memcheck.report",
+    "/usr/local/python3.12.13/bin/python",
+    "/root/ops-ttir-dev/ascend_ttir/ln_specialize/validate.py",
+    "one",
+    "exact",
+    "0"
+  ],
+  "exit_code": 0,
+  "finish": [
+    "[mssanitizer] Sanitizer finished on kernel _layer_norm_fwd_fused. See all detected errors above."
+  ],
+  "warning_count": 8,
+  "error_count": 0,
+  "device": "14",
+  "checks": [
+    {
+      "stage": {
+        "file": "ln_specialize/ir/exact/1024.ttir",
+        "ttir": "7f7bfaf7d1847f88cc4f9fde6de4e1490a0e5842bbc0de53a186fb4dea30ac45",
+        "npubin": "622654ba84200663c309f9078320e52c69923e0ac6e7620993705b044889aa81"
+      },
+      "accuracy": {
+        "max_checked_abs_error": 0.0019473379889616282,
+        "guards": true
+      },
+      "shape": [
+        4,
+        1024
+      ]
+    }
+  ]
+}

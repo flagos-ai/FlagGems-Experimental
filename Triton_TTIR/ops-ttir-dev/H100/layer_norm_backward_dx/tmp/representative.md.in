@@ -1,0 +1,16 @@
+## TTIR 配置与复现
+
+**[按 shape 查全部基线和优化 TTIR](ttir/README.md)**。30 个 shape 按 BLOCK 分为 5 个基线组。
+
+### 顶层代表样例
+
+仅 dX，M=4096、N=1024、BLOCK=1024；其他 BLOCK 族各自保留配对。
+
+| 文件 | 冻结来源 | SHA256 |
+|---|---|---|
+| [original_triton.py](original_triton.py) | [tutorial.py](tmp/scripts/tutorial.py) | `17b5c4ee92f43a18d17e6dc5d6c2da5787e15900b3031fb853f3b71bf7e147e0` |
+| [baseline.ttir](baseline.ttir) | [ir/b1024/baseline.ttir](tmp/ir/b1024/baseline.ttir) | `00ccea68bc7e188ad17875e931b705d435e1c60bfcfac5605c711b5bf3f9f50c` |
+| [optimized.ttir](optimized.ttir) | [ir/b1024/optimized.ttir](tmp/ir/b1024/optimized.ttir) | `752c86b6e6dc9186666abd1adcaf9d2851dd0ffaab8a7e3a02fa9a58cf3f7e78` |
+
+完整配置、阶段及选择依据见 [results/round4/selection_final.json](tmp/results/round4/selection_final.json)、[results/round4/selected_benchmark.json](tmp/results/round4/selected_benchmark.json)。
+精度、计时与复现命令见[实验说明](tmp/history/README.md)。在 H100 目录用 `./replay.sh <原命令及参数>` 执行其中的历史命令。

@@ -1,0 +1,12 @@
+{
+  "op": "partial_topk",
+  "shape": [
+    128,
+    65536,
+    8
+  ],
+  "device": "12",
+  "stages": [],
+  "status": "FAIL",
+  "error": "Traceback (most recent call last):\n  File \"/root/ops-ttir-dev/ascend_ttir/baselines.py\", line 38, in main\n    config=json.loads((HERE/\"results\"/\"mm_autotune_v1\"/f\"{i:02}.json\").read_text())[\"selected\"] if op==\"mm\" else None\n         ^^^^^^^^^^^^^^^^^^^^\n  File \"/root/ops-ttir-dev/ascend_ttir/cases.py\", line 152, in make\n    x=sample((m,n),F32)\n      ^^^^^^^^^^^^^^^^^\n  File \"/root/ops-ttir-dev/ascend_ttir/cases.py\", line 44, in sample\n    return torch.randn(tuple(shape), device=\"npu\", dtype=dtype)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: The Inner error is reported as above. The process exits for this inner error, and the current working operator name is partial_select.\nSince the operator is called asynchronously, the stacktrace may be inaccurate. If you want to get the accurate stacktrace, please set the environment variable ASCEND_LAUNCH_BLOCKING=1.\nNote: ASCEND_LAUNCH_BLOCKING=1 will force ops to run in synchronous mode, resulting in performance degradation. Please unset ASCEND_LAUNCH_BLOCKING in time after debugging.\n[ERROR] 2026-12-02-01:15:29 (PID:298316, Device:0, RankID:-1) ERR00100 PTA call acl api failed.\n[PID: 298316] 2026-12-02-01:15:29.636.541 Invalid_Argument(EE1003): Starting the compute task of the corresponding operator failed because value 65536 for parameter coreDim is invalid. Expected value: less than or equal to 65535.\n        Solution: 1. Check the input parameter range of the function. 2. Check the function invocation relationship.\nTraceBack (most recent call last):\n        The argument is invalid. Reason: rtKernelLaunch execution failed.\n\n"
+}

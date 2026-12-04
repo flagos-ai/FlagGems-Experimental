@@ -1,0 +1,184 @@
+{
+  "shape": [
+    384,
+    384,
+    384
+  ],
+  "index": 1,
+  "seed": 20261208,
+  "device": "2",
+  "launches_per_graph": 16,
+  "config": [
+    128,
+    64,
+    64,
+    8,
+    4,
+    4
+  ],
+  "source_file": "mm_block_ptr_source_v1.py",
+  "source_sha256": "06b1ad87b3f5d103b007a23de3f309ba9c193119348a22197abfd35f67f4840a",
+  "source_artifacts": {
+    "ttir": {
+      "file": "audit_results/mm_source_graph16/artifacts/01/source.ttir.mlir",
+      "sha256": "730ef6a6ba6bd96e1f9c3037088f3bc25a0d4dc34837e7a38376f0c99b1f59b8"
+    },
+    "ttadapter": {
+      "file": "audit_results/mm_source_graph16/artifacts/01/source.ttadapter.mlir",
+      "sha256": "89d3d199385a172d7d6a540b0db4f7122a3bef0ca302277b80c8e725a2256aea"
+    },
+    "bcmlir": {
+      "file": "audit_results/mm_source_graph16/artifacts/01/source.bcmlir.mlir",
+      "sha256": "a4ac07c21c43d12614b158e9d85aff07e5d262d22267e9be7d410afd2a3900b6"
+    },
+    "npubin": "0fe7c554490188c56e5922d7831210e638c534717ec34c6c39c696c7fca9efa7"
+  },
+  "frozen_stage": {
+    "grid": [
+      18,
+      1,
+      1
+    ],
+    "abi": [
+      "*fp16",
+      "*fp16",
+      "*fp16",
+      "i32",
+      "i32",
+      "i32",
+      "i32",
+      "i32",
+      "i32"
+    ],
+    "options": {
+      "num_warps": 4,
+      "num_stages": 4
+    },
+    "original": {
+      "file": "ir/mm/ee90ed9992a5430bf226/baseline.ttir",
+      "ttir": "6e59d99c694fa15eabda29c52d579d269dfdad598e01afd7b559f06fd38f756b",
+      "npubin": "128077fee8e18b3ff5e02ef844b2bfaa3ae9385c38087144367285463247b7f0"
+    },
+    "parent": {
+      "file": "ir/mm/ee90ed9992a5430bf226/mm_even_k_single.ttir",
+      "ttir": "db6902e4cf1d2368c111bf962b38d3b9878c2efe21ca6971d05b7ca44ab73d29",
+      "npubin": "441713038efa9042ce03b6d9912eca7afd280fe48a17a2fc038a320941a7c16e"
+    },
+    "candidate": {
+      "file": "round3/ir/block_loads_v2/mm/1bab0f6d5f802f06f0f9/candidate.ttir",
+      "ttir": "1bab0f6d5f802f06f0f9b7d5f93a88cce330c10481d431cd7c2e4471ecea92e2",
+      "npubin": "3efce86c35c9b403a8e4a248421e4b3257c7a59d8621c1cfbe7850bd45672586"
+    }
+  },
+  "correctness": {
+    "source": {
+      "max_checked_abs_error": 0.03125,
+      "guards": true
+    },
+    "candidate": {
+      "max_checked_abs_error": 0.03125,
+      "guards": true
+    }
+  },
+  "source_candidate_equal": true,
+  "source_candidate_binary_equal": false,
+  "lowering": {
+    "discrete": 0,
+    "single_load": 0,
+    "block_copy": 2
+  },
+  "raw": [
+    {
+      "order": [
+        "source",
+        "source_control",
+        "candidate"
+      ],
+      "us": {
+        "source": 5.541515811054027,
+        "source_control": 5.559806106159988,
+        "candidate": 5.5685135924700395
+      }
+    },
+    {
+      "order": [
+        "source",
+        "source_control",
+        "candidate"
+      ],
+      "us": {
+        "source": 5.544275477312613,
+        "source_control": 5.562172352688984,
+        "candidate": 5.5614322134592005
+      }
+    },
+    {
+      "order": [
+        "source",
+        "candidate",
+        "source_control"
+      ],
+      "us": {
+        "source": 5.545446838157765,
+        "candidate": 5.568452830453521,
+        "source_control": 5.556237929075667
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "source",
+        "source_control"
+      ],
+      "us": {
+        "candidate": 5.559538753287306,
+        "source": 5.5480556211609775,
+        "source_control": 5.563676935955159
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "source_control",
+        "source"
+      ],
+      "us": {
+        "candidate": 5.564891018913787,
+        "source_control": 5.562354638738539,
+        "source": 5.545959956404092
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "source",
+        "source_control"
+      ],
+      "us": {
+        "candidate": 5.56523070752042,
+        "source": 5.551237990890724,
+        "source_control": 5.560090819608818
+      }
+    },
+    {
+      "order": [
+        "candidate",
+        "source_control",
+        "source"
+      ],
+      "us": {
+        "candidate": 5.561753384117941,
+        "source_control": 5.557924798391397,
+        "source": 5.54920912940721
+      }
+    }
+  ],
+  "us": {
+    "source": 5.545959956404092,
+    "candidate": 5.564891018913787,
+    "source_control": 5.560090819608818
+  },
+  "candidate_over_source": 1.003094495613862,
+  "aa": 0.9971922678160501,
+  "original_over_source": null
+}

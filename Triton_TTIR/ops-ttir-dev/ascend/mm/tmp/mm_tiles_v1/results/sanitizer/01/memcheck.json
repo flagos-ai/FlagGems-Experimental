@@ -1,0 +1,53 @@
+{
+  "index": 1,
+  "mode": "memcheck",
+  "device": "14",
+  "command": [
+    "mssanitizer",
+    "-t",
+    "memcheck",
+    "--kernel-name=matmul_kernel",
+    "--log-file=/root/ops-ttir-dev/ascend_ttir/mm_tiles_v1/results/sanitizer/01/memcheck.report",
+    "/usr/local/python3.12.13/bin/python",
+    "/root/ops-ttir-dev/ascend_ttir/mm_tiles_v1/validate.py",
+    "1"
+  ],
+  "exit_code": 0,
+  "active": true,
+  "clean": true,
+  "checks": [
+    {
+      "index": 1,
+      "shape": [
+        144,
+        80,
+        272
+      ],
+      "mode": "normal",
+      "config": [
+        128,
+        64,
+        64,
+        8,
+        4,
+        4
+      ],
+      "accuracy": {
+        "candidate": {
+          "max_checked_abs_error": 0.015625,
+          "guards": true
+        }
+      },
+      "matched_baseline": false,
+      "guards": true,
+      "inputs_unchanged": true,
+      "candidate": {
+        "file": "mm_tiles_v1/ttir/730ef6a6ba6bd96e1f9c/k256.ttir",
+        "sha256": "08acc1c46d2bf5f59d23a7460d7a6e0f37449740b6b30b29001fae1e7169f82e",
+        "npubin": "4b859b48be3ec94def9b5bc72e2d26ca56e2bc7fb9a306220761196262f23c9f"
+      },
+      "device": "14"
+    }
+  ],
+  "passed": true
+}

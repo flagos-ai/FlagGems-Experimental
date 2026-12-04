@@ -1,0 +1,170 @@
+--- baseline/74e192f9963176652717d2638dc6c7cb88650d71e9d68d9914c447b5fce2202f.ttir
++++ optimized/39e283bcb6116b3bf7319e2eafc5957db13f6c69f226ff5a0fd8c39e4824d839.ttir
+@@ -1,100 +1,68 @@
+-#loc = loc("/root/ops-ttir-dev/logsumexp/tutorial.py":67:0)
+-#loc2 = loc(unknown)
+-#loc13 = loc("/root/ops-ttir-dev/logsumexp/tutorial.py":83:19)
+-#loc20 = loc("/root/ops-ttir-dev/logsumexp/tutorial.py":87:19)
+-#loc28 = loc("output_ptr"(#loc))
+-#loc29 = loc("input_ptr"(#loc))
+-#loc30 = loc("N"(#loc))
+-#loc39 = loc("m"(#loc13))
+-#loc44 = loc("z"(#loc20))
+-#loc52 = loc(callsite(#loc2 at #loc39))
+-#loc54 = loc(callsite(#loc2 at #loc44))
+ module {
+-  tt.func public @logsumexp_kernel_inner(%output_ptr: !tt.ptr<f16> {tt.divisibility = 16 : i32} loc("output_ptr"(#loc)), %input_ptr: !tt.ptr<f16> {tt.divisibility = 16 : i32} loc("input_ptr"(#loc)), %N: i32 {tt.divisibility = 16 : i32} loc("N"(#loc))) attributes {noinline = false} {
+-    %inp = arith.constant dense<0xFC00> : tensor<128xf16> loc(#loc31)
+-    %cst = arith.constant 0.000000e+00 : f32 loc(#loc2)
+-    %cst_0 = arith.constant 0xFF800000 : f32 loc(#loc2)
+-    %pid_m = tt.get_program_id x : i32 loc(#loc49)
+-    %pid_m_1 = arith.extsi %pid_m : i32 to i64 loc(#loc50)
+-    %n_offsets = tt.make_range {end = 128 : i32, start = 0 : i32} : tensor<128xi32> loc(#loc33)
+-    %offset = arith.extsi %N : i32 to i64 loc(#loc34)
+-    %offset_2 = arith.muli %pid_m_1, %offset : i64 loc(#loc34)
+-    %offset_3 = arith.extsi %n_offsets : tensor<128xi32> to tensor<128xi64> loc(#loc35)
+-    %offset_4 = tt.splat %offset_2 : i64 -> tensor<128xi64> loc(#loc35)
+-    %offset_5 = arith.addi %offset_4, %offset_3 : tensor<128xi64> loc(#loc35)
+-    %input_ptrs = tt.splat %input_ptr : !tt.ptr<f16> -> tensor<128x!tt.ptr<f16>> loc(#loc36)
+-    %input_ptrs_6 = tt.addptr %input_ptrs, %offset_5 : tensor<128x!tt.ptr<f16>>, tensor<128xi64> loc(#loc36)
+-    %mask = tt.splat %N : i32 -> tensor<128xi32> loc(#loc37)
+-    %mask_7 = arith.cmpi slt, %n_offsets, %mask : tensor<128xi32> loc(#loc37)
+-    %inp_8 = tt.load %input_ptrs_6, %mask_7, %inp : tensor<128x!tt.ptr<f16>> loc(#loc31)
+-    %inp_9 = arith.extf %inp_8 : tensor<128xf16> to tensor<128xf32> loc(#loc38)
+-    %m = "tt.reduce"(%inp_9) <{axis = 0 : i32}> ({
+-    ^bb0(%m_15: f32 loc(callsite(#loc2 at #loc39)), %m_16: f32 loc(callsite(#loc2 at #loc39))):
+-      %m_17 = arith.maxnumf %m_15, %m_16 : f32 loc(#loc55)
+-      tt.reduce.return %m_17 : f32 loc(#loc51)
+-    }) : (tensor<128xf32>) -> f32 loc(#loc51)
+-    %safe_m = arith.cmpf oeq, %m, %cst_0 : f32 loc(#loc40)
+-    %safe_m_10 = arith.select %safe_m, %cst, %m : f32 loc(#loc41)
+-    %e = tt.splat %safe_m_10 : f32 -> tensor<128xf32> loc(#loc42)
+-    %e_11 = arith.subf %inp_9, %e : tensor<128xf32> loc(#loc42)
+-    %e_12 = math.exp %e_11 : tensor<128xf32> loc(#loc43)
+-    %z = "tt.reduce"(%e_12) <{axis = 0 : i32}> ({
+-    ^bb0(%z_15: f32 loc(callsite(#loc2 at #loc44)), %z_16: f32 loc(callsite(#loc2 at #loc44))):
+-      %z_17 = arith.addf %z_15, %z_16 : f32 loc(#loc56)
+-      tt.reduce.return %z_17 : f32 loc(#loc53)
+-    }) : (tensor<128xf32>) -> f32 loc(#loc53)
+-    %out = math.log %z : f32 loc(#loc45)
+-    %out_13 = arith.addf %safe_m_10, %out : f32 loc(#loc46)
+-    %out_14 = arith.select %safe_m, %m, %out_13 : f32 loc(#loc47)
+-    %output_ptrs = tt.addptr %output_ptr, %pid_m_1 : !tt.ptr<f16>, i64 loc(#loc48)
+-    %0 = arith.truncf %out_14 : f32 to f16 loc(#loc26)
+-    tt.store %output_ptrs, %0 : !tt.ptr<f16> loc(#loc26)
+-    tt.return loc(#loc27)
+-  } loc(#loc)
+-} loc(#loc)
+-#loc1 = loc("/root/ops-ttir-dev/logsumexp/tutorial.py":82:22)
+-#loc3 = loc("/root/ops-ttir-dev/logsumexp/frozen_extension.py":8:25)
+-#loc4 = loc("/root/ops-ttir-dev/logsumexp/tutorial.py":76:27)
+-#loc5 = loc("/root/ops-ttir-dev/logsumexp/frozen_extension.py":8:34)
+-#loc6 = loc("/root/ops-ttir-dev/logsumexp/tutorial.py":78:33)
+-#loc7 = loc("/root/ops-ttir-dev/logsumexp/tutorial.py":79:25)
+-#loc8 = loc("/root/ops-ttir-dev/logsumexp/tutorial.py":79:29)
+-#loc9 = loc("/root/ops-ttir-dev/logsumexp/tutorial.py":80:33)
+-#loc10 = loc("/root/ops-ttir-dev/logsumexp/tutorial.py":81:27)
+-#loc11 = loc("/root/ops-ttir-dev/logsumexp/tutorial.py":82:69)
+-#loc12 = loc("/root/venvs/ir-ops-dev/lib/python3.12/site-packages/triton/language/standard.py":191:40)
+-#loc14 = loc("/root/venvs/ir-ops-dev/lib/python3.12/site-packages/triton/language/standard.py":170:27)
+-#loc15 = loc("/root/ops-ttir-dev/logsumexp/tutorial.py":85:31)
+-#loc16 = loc("/root/ops-ttir-dev/logsumexp/tutorial.py":85:51)
+-#loc17 = loc("/root/ops-ttir-dev/logsumexp/tutorial.py":86:25)
+-#loc18 = loc("/root/ops-ttir-dev/logsumexp/tutorial.py":86:19)
+-#loc19 = loc("/root/venvs/ir-ops-dev/lib/python3.12/site-packages/triton/language/standard.py":293:36)
+-#loc21 = loc("/root/venvs/ir-ops-dev/lib/python3.12/site-packages/triton/language/standard.py":263:15)
+-#loc22 = loc("/root/ops-ttir-dev/logsumexp/tutorial.py":88:30)
+-#loc23 = loc("/root/ops-ttir-dev/logsumexp/tutorial.py":88:23)
+-#loc24 = loc("/root/ops-ttir-dev/logsumexp/tutorial.py":90:46)
+-#loc25 = loc("/root/ops-ttir-dev/logsumexp/tutorial.py":91:35)
+-#loc26 = loc("/root/ops-ttir-dev/logsumexp/tutorial.py":92:30)
+-#loc27 = loc("/root/ops-ttir-dev/logsumexp/tutorial.py":77:4)
+-#loc31 = loc("inp"(#loc1))
+-#loc32 = loc("pid_m"(#loc4))
+-#loc33 = loc("n_offsets"(#loc6))
+-#loc34 = loc("offset"(#loc7))
+-#loc35 = loc("offset"(#loc8))
+-#loc36 = loc("input_ptrs"(#loc9))
+-#loc37 = loc("mask"(#loc10))
+-#loc38 = loc("inp"(#loc11))
+-#loc40 = loc("safe_m"(#loc15))
+-#loc41 = loc("safe_m"(#loc16))
+-#loc42 = loc("e"(#loc17))
+-#loc43 = loc("e"(#loc18))
+-#loc45 = loc("out"(#loc22))
+-#loc46 = loc("out"(#loc23))
+-#loc47 = loc("out"(#loc24))
+-#loc48 = loc("output_ptrs"(#loc25))
+-#loc49 = loc(callsite(#loc3 at #loc32))
+-#loc50 = loc(callsite(#loc5 at #loc32))
+-#loc51 = loc(callsite(#loc12 at #loc39))
+-#loc53 = loc(callsite(#loc19 at #loc44))
+-#loc55 = loc(callsite(#loc14 at #loc51))
+-#loc56 = loc(callsite(#loc21 at #loc53))
++  tt.func public @logsumexp_kernel_inner(%output_ptr: !tt.ptr<f16> {tt.divisibility = 16 : i32}, %input_ptr: !tt.ptr<f16> {tt.divisibility = 16 : i32}, %N: i32 {tt.divisibility = 16 : i32}) attributes {noinline = false} {
++    %r4_inf = arith.constant 0xFF800000 : f32
++    %r4_zero = arith.constant 0.000000e+00 : f32
++    %r4_other = arith.constant dense<0xFC00> : tensor<32xf16>
++    %r4_range = tt.make_range {end = 32 : i32, start = 0 : i32} : tensor<32xi32>
++    %r4_nv = tt.splat %N : i32 -> tensor<32xi32>
++    %r4_ptr = tt.splat %input_ptr : !tt.ptr<f16> -> tensor<32x!tt.ptr<f16>>
++    %c0 = arith.constant dense<0> : tensor<32xi32>
++    %idx0 = arith.addi %r4_range, %c0 : tensor<32xi32>
++    %mask0 = arith.cmpi slt, %idx0, %r4_nv : tensor<32xi32>
++    %ptr0 = tt.addptr %r4_ptr, %idx0 : tensor<32x!tt.ptr<f16>>, tensor<32xi32>
++    %x0 = tt.load %ptr0, %mask0, %r4_other : tensor<32x!tt.ptr<f16>>
++    %c1 = arith.constant dense<32> : tensor<32xi32>
++    %idx1 = arith.addi %r4_range, %c1 : tensor<32xi32>
++    %mask1 = arith.cmpi slt, %idx1, %r4_nv : tensor<32xi32>
++    %ptr1 = tt.addptr %r4_ptr, %idx1 : tensor<32x!tt.ptr<f16>>, tensor<32xi32>
++    %x1 = tt.load %ptr1, %mask1, %r4_other : tensor<32x!tt.ptr<f16>>
++    %max1 = arith.maxnumf %x1, %x0 : tensor<32xf16>
++    %c2 = arith.constant dense<64> : tensor<32xi32>
++    %idx2 = arith.addi %r4_range, %c2 : tensor<32xi32>
++    %mask2 = arith.cmpi slt, %idx2, %r4_nv : tensor<32xi32>
++    %ptr2 = tt.addptr %r4_ptr, %idx2 : tensor<32x!tt.ptr<f16>>, tensor<32xi32>
++    %x2 = tt.load %ptr2, %mask2, %r4_other : tensor<32x!tt.ptr<f16>>
++    %max2 = arith.maxnumf %x2, %max1 : tensor<32xf16>
++    %c3 = arith.constant dense<96> : tensor<32xi32>
++    %idx3 = arith.addi %r4_range, %c3 : tensor<32xi32>
++    %mask3 = arith.cmpi slt, %idx3, %r4_nv : tensor<32xi32>
++    %ptr3 = tt.addptr %r4_ptr, %idx3 : tensor<32x!tt.ptr<f16>>, tensor<32xi32>
++    %x3 = tt.load %ptr3, %mask3, %r4_other : tensor<32x!tt.ptr<f16>>
++    %max3 = arith.maxnumf %x3, %max2 : tensor<32xf16>
++    %r4_max16 = "tt.reduce"(%max3) <{axis = 0 : i32}> ({
++    ^bb0(%a: f16, %b: f16):
++      %m = arith.maxnumf %a, %b : f16
++      tt.reduce.return %m : f16
++    }) : (tensor<32xf16>) -> f16
++    %r4_max = arith.extf %r4_max16 : f16 to f32
++    %r4_allinf = arith.cmpf oeq, %r4_max, %r4_inf : f32
++    %r4_safe = arith.select %r4_allinf, %r4_zero, %r4_max : f32
++    %r4_bmax = tt.splat %r4_safe : f32 -> tensor<32xf32>
++    %xf0 = arith.extf %x0 : tensor<32xf16> to tensor<32xf32>
++    %delta0 = arith.subf %xf0, %r4_bmax : tensor<32xf32>
++    %exp0 = math.exp %delta0 : tensor<32xf32>
++    %xf1 = arith.extf %x1 : tensor<32xf16> to tensor<32xf32>
++    %delta1 = arith.subf %xf1, %r4_bmax : tensor<32xf32>
++    %exp1 = math.exp %delta1 : tensor<32xf32>
++    %sum1 = arith.addf %exp1, %exp0 : tensor<32xf32>
++    %xf2 = arith.extf %x2 : tensor<32xf16> to tensor<32xf32>
++    %delta2 = arith.subf %xf2, %r4_bmax : tensor<32xf32>
++    %exp2 = math.exp %delta2 : tensor<32xf32>
++    %sum2 = arith.addf %exp2, %sum1 : tensor<32xf32>
++    %xf3 = arith.extf %x3 : tensor<32xf16> to tensor<32xf32>
++    %delta3 = arith.subf %xf3, %r4_bmax : tensor<32xf32>
++    %exp3 = math.exp %delta3 : tensor<32xf32>
++    %sum3 = arith.addf %exp3, %sum2 : tensor<32xf32>
++    %r4_sum = "tt.reduce"(%sum3) <{axis = 0 : i32}> ({
++    ^bb0(%a: f32, %b: f32):
++      %s = arith.addf %a, %b : f32
++      tt.reduce.return %s : f32
++    }) : (tensor<32xf32>) -> f32
++    %r4_log = math.log %r4_sum : f32
++    %r4_val = arith.addf %r4_safe, %r4_log : f32
++    %r4_out = arith.select %r4_allinf, %r4_max, %r4_val : f32
++    %r4_y16 = arith.truncf %r4_out : f32 to f16
++    tt.store %output_ptr, %r4_y16 : !tt.ptr<f16>
++    tt.return
++  }
++}

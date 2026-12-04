@@ -1,0 +1,11 @@
+--- baseline/3bc8ae6c4c5adf3f1652dfab4915478440c5075dfc9986f4647cb543e2f20a90.ttir
++++ optimized/ddd8ec671f57abe0e0538e70b6e38dcdfc3f494ec33b73b87073cb3fe6e25c0e.ttir
+@@ -22,7 +22,7 @@
+     %output = arith.addf %x_4, %y_6 : tensor<1024xf32> loc(#loc28)
+     %0 = tt.splat %output_ptr : !tt.ptr<f32> -> tensor<1024x!tt.ptr<f32>> loc(#loc12)
+     %1 = tt.addptr %0, %offsets_1 : tensor<1024x!tt.ptr<f32>>, tensor<1024xi32> loc(#loc12)
+-    tt.store %1, %output, %mask_2 : tensor<1024x!tt.ptr<f32>> loc(#loc13)
++    tt.store %1, %output, %mask_2 cacheModifier = cs : tensor<1024x!tt.ptr<f32>> loc(#loc13)
+     tt.return loc(#loc14)
+   } loc(#loc)
+ } loc(#loc)

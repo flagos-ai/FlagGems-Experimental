@@ -1,0 +1,16 @@
+## TTIR 配置与复现
+
+**[按 shape 查全部基线和优化 TTIR](ttir/README.md)**。30 个 case 分别保留对应的配置和 TTIR，其中 7 个使用原始 autotune 结果。
+
+### 顶层代表样例
+
+INT4 反量化融合 GEMM，M=16、N=4096、K=4096；R6 保留上一轮已验证的实现。
+
+| 文件 | 冻结来源 | SHA256 |
+|---|---|---|
+| [original_triton.py](original_triton.py) | [tutorial.py](tmp/scripts/tutorial.py) | `10cea0f87d58344a2f2359ed2b33fb60794c600ff016fcec5ebcff470e6db360` |
+| [baseline.ttir](baseline.ttir) | [multiround/r6/ir/m16_n4096_k4096/baseline.ttir](tmp/multiround/r6/ir/m16_n4096_k4096/baseline.ttir) | `fe31f2a896e815ceea1742f40150f4df3ae68148149827475c624ae50ca2cf84` |
+| [optimized.ttir](optimized.ttir) | [multiround/r6/ir/m16_n4096_k4096/optimized.ttir](tmp/multiround/r6/ir/m16_n4096_k4096/optimized.ttir) | `fb846217e6eed0190493c913e9d1b6b68abf7ff34b31a6cbda3b2db163c1a9ce` |
+
+完整配置、阶段及选择依据见 [multiround/r6/manifest.json](tmp/multiround/r6/manifest.json)、[multiround/r6/selection.json](tmp/multiround/r6/selection.json)。
+精度、计时与复现命令见[实验说明](tmp/history/README.md)。在 H100 目录用 `./replay.sh <原命令及参数>` 执行其中的历史命令。

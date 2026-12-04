@@ -1,0 +1,16 @@
+## TTIR 配置与复现
+
+**[按 shape 查全部基线和优化 TTIR](ttir/README.md)**。30 个 shape 配置分别保留基线与最终选择。
+
+### 顶层代表样例
+
+rows=1、N=257，8 warps；源文件是用于实验的融合研究基线。
+
+| 文件 | 冻结来源 | SHA256 |
+|---|---|---|
+| [original_triton.py](original_triton.py) | [frozen_baseline.py](tmp/scripts/frozen_baseline.py) | `d309cea19c0fbb4d4e7dc4edf4a365e3f8b19e7e9d4a3bb626c03a6ace69293b` |
+| [baseline.ttir](baseline.ttir) | [ablation_v1/ir/m1_n257_w8/baseline.ttir](tmp/ablation_v1/ir/m1_n257_w8/baseline.ttir) | `4e34661bb69996d773bef28ee01a773c2a478174492c11a2789571688dcc985e` |
+| [optimized.ttir](optimized.ttir) | [multiround/r6/ir/m1_n257_w8/optimized.ttir](tmp/multiround/r6/ir/m1_n257_w8/optimized.ttir) | `2171b583f800373729225569ecbca0bd486c5dc1c9b3d6745ff71384344fd2db` |
+
+完整配置、阶段及选择依据见 [ablation_v1/manifest.json](tmp/ablation_v1/manifest.json)、[multiround/r6/selection.json](tmp/multiround/r6/selection.json)。
+精度、计时与复现命令见[实验说明](tmp/history/README.md)。在 H100 目录用 `./replay.sh <原命令及参数>` 执行其中的历史命令。
